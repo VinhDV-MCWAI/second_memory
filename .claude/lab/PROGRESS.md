@@ -58,6 +58,8 @@ Mỗi dòng do `scripts/lane.sh done` tự thêm; ghi chú khi xong việc tối
 
 - 2026-10-27 — [lane main] DOCS-01 done: 3f9dbb10, 4e4f80b8 — nhật ký tiến độ 51,6 → 7,3 KB, việc cũ gom vào 05-done; bảng việc gì mở file nào trong CLAUDE.md; Playbook: chưa có .me/ thì hỏi một câu
 
+- 2026-12-04 — [lane main] DOCS-02 done: 7a32bfad — 12 README viết lại tiếng Anh, ngắn, đúng code hiện tại (bỏ Skill Ledger, link archive, dòng song ngữ)
+
 ## Next step
 
 1. Đầu phiên: đọc file này, rồi `scripts/lane.sh status`. Bảng việc chỉ còn các việc "để sau" theo quyết định chủ dự án.
