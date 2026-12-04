@@ -1,54 +1,40 @@
-# laravel-api — Second Memory REST API
+# laravel-api
 
-> 🇻🇳 REST API của Second Memory (Skill Ledger): Laravel 13, PHP 8.5, PostgreSQL, Redis, Sanctum.
+The REST API that the admin app, the public site and the Obsidian importer all use. It's built on Laravel 13 and PHP 8.5, with PostgreSQL 16, Redis 7, Sanctum (cookie sessions), spatie/laravel-permission and Reverb (WebSocket).
 
-The API behind the admin dashboard, the public site and the Obsidian importer. Laravel 13 on PHP 8.5 (php-fpm), PostgreSQL 16, Redis 7 for sessions and cache, Laravel Sanctum for auth. It runs only in Docker: the container is `ml-php`, reached through nginx at `http://localhost:81/api`.
+It runs only in Docker: container `ml-php`, reached through nginx at `http://localhost:81/api`. The background workers `ml-queue`, `ml-scheduler` and `ml-reverb` use the same image.
 
-> 🇻🇳 API cho trang quản trị, trang công khai và công cụ import. Chỉ chạy trong Docker (container `ml-php`), truy cập qua nginx tại `http://localhost:81/api`.
+## API
 
-## Endpoints
-
-> 🇻🇳 Các nhóm endpoint. Hợp đồng đầy đủ nằm trong `openapi.json`.
-
-| Group | Path | Access |
+| Prefix | For | Auth |
 |---|---|---|
-| Auth | `GET /api/sanctum/csrf-cookie`, `POST /api/admin/credential/login`, `logout`, `GET credential/me` | session cookie (Sanctum SPA, [ADR-0004](../docs/adr/0004-sanctum-spa-cookie-auth.md)) |
-| Admin accounts | `/api/admin/admin-mst/*` | `owner` writes, `viewer` reads ([ADR-0005](../docs/adr/0005-owner-viewer-roles.md)) |
-| Skill Ledger | `/api/admin/{skill,skill-level,learning-goal,evidence,tag}/*`, `search`, `dashboard/summary` | same |
-| Audit log | `GET /api/admin/audit-log/list` | read-only ([ADR-0006](../docs/adr/0006-audit-log.md)) |
-| Import | `POST /api/admin/article/import` | API token with ability `article:import` ([ADR-0010](../docs/adr/0010-python-importer-tooling.md), [ADR-0022](../docs/adr/0022-trang-tai-lieu-kinh-nghiem.md)) |
-| Public | `GET /api/public/skills`, `GET /api/public/skills/{slug}` | anyone, rate-limited per IP |
+| `/api/admin/*` | Admin app: content, files, admins, roles, departments, end users, search, audit log | Session cookie; every route is a permission ([ADR-0013](../docs/adr/0013-dynamic-permissions.md)) |
+| `/api/admin/article/import` | Obsidian importer | API token with ability `article:import` |
+| `/api/user/*` | End users of the public site: sign-up, sign-in, saved items | End-user session cookie |
+| `/api/public/*` | Public site: home, categories, articles, search, file links | None, rate-limited per IP |
 
-Every response uses one envelope, `{ "data": …, "error": { "status", "code", "messages" } }`. The contract is generated from the code into [openapi.json](openapi.json) ([ADR-0008](../docs/adr/0008-code-first-openapi-contract.md)); the tests validate every response against it and `make openapi` regenerates it with the admin FE types.
+Every response has the same shape: `{ "data": …, "error": { "status", "code", "messages" } }`.
 
-> 🇻🇳 Mọi response có cùng một envelope. `openapi.json` sinh từ code; test kiểm tra từng response theo nó; `make openapi` sinh lại cả spec và type cho FE.
+The full contract is [openapi.json](openapi.json), generated from the code ([ADR-0008](../docs/adr/0008-code-first-openapi-contract.md)). Tests check every response against it.
 
-## Working on it
+## Commands
 
-> 🇻🇳 Làm việc với API. Chạy từ thư mục gốc repo.
+Run these from the repository root:
 
 ```bash
-make up                         # start the stack; an empty DB is migrated and seeded on start
-make test f=Skill               # PHPUnit on the separate `testing` database
-make lint && make analyse       # Pint (PSR-12) and Larastan level 6
-make openapi                    # after changing a response: regenerate the spec and FE types
-make migrate                    # apply new migrations to the dev database
-docker exec ml-php php artisan route:list --path=api
-docker exec ml-php php artisan ledger:import-token <user_name>   # mint the importer token (printed once)
+make test f=ArticleApi     # PHPUnit on the separate `testing` database
+make lint && make analyse  # Pint + Larastan
+make openapi               # after changing a route or response: regenerate the spec and both apps' types
+make migrate               # apply new migrations to the dev database
+make permissions           # register new admin routes as permissions
+make workers-restart       # reload code in the queue, scheduler and Reverb containers
+docker exec ml-php php artisan ledger:import-token <user_name>   # create the importer token (printed once)
 ```
 
-The dev seed creates the local-only owner `root@gmail.com` / `12345678` (`database/seeders/RootAccountSeeder.php`).
+## Code
 
-> 🇻🇳 Seed dev tạo tài khoản owner chỉ dùng local: `root@gmail.com` / `12345678`.
+The request path is `Route → Middleware → Controller → FormRequest → Service → Repository → Model`. Code is grouped by module: `Master`, `Content`, `Media`, `User`, `Public`, `Audit`, `System`.
 
-## Code layout
-
-> 🇻🇳 Cấu trúc code: Route → Middleware → Controller → FormRequest → Service → Repository → Model.
-
-`Route → Middleware → Controller → FormRequest → Service → Repository → Model`, grouped by module: `Master` (admin accounts), `Ledger` (Skill Ledger), `Audit`, `Public`. Settings come from the `laravel-api/.env` that `make setup` generates from [.env.example](.env.example).
-
-- Conventions: [.claude/rules/backend-laravel.md](../.claude/rules/backend-laravel.md) and [handbook 05](../docs/archive/engineering-lab/handbook/05-coding.md).
-- Architecture details, HTTP contract and gotchas: [CLAUDE.md](CLAUDE.md).
-- Design of the Skill Ledger: [RFC-002](../docs/archive/engineering-lab/design/RFC-002-skill-ledger.md); search: [ADR-0009](../docs/adr/0009-postgres-search.md).
-
-> 🇻🇳 Quy ước, chi tiết kiến trúc và các lưu ý nằm ở các file trên.
+- Architecture, HTTP contract, gotchas: [CLAUDE.md](CLAUDE.md)
+- Coding rules: [.claude/rules/backend-laravel.md](../.claude/rules/backend-laravel.md)
+- What each feature does: [docs/features/](../docs/features/README.md)

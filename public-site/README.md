@@ -1,22 +1,32 @@
 # public-site
 
-Public pages of Second Memory at the site root: a home page of categories, published skills with their level history, public evidence and attached files, and articles. Built with [Astro](https://astro.build) (server rendering, no client JavaScript). Details in Vietnamese: [docs/features/trang-public.md](../docs/features/trang-public.md).
+The public website at `/`, readable like a documentation site. It's built with Astro 7 (server rendering) and Tailwind 4.
 
-| URL                         | Shows                                                                         |
-| --------------------------- | ----------------------------------------------------------------------------- |
-| `/`                         | home: Skills and the public categories                                        |
-| `/skills`                   | public skills grouped by category                                             |
-| `/skills/{slug}`            | one skill: level history, public evidence and files; private or unknown → 404 |
-| `/guides/{category}`        | the public articles of a category                                             |
-| `/guides/{category}/{slug}` | one article                                                                   |
-| `/files/{key}`              | opens an attached file through a fresh short-lived link                       |
-| `/account/*`, `/me`         | end-user sign-in, sign-up, favourites and read later                          |
+Pages are HTML from the server. A small amount of client script handles end-user accounts and the reader page. Every page still works without JavaScript.
 
-Old `/docs/…` links redirect to `/` (nginx); old `/skills/me`, `/skills/account/*`, `/skills/files/*` to the new paths.
+## Pages
+
+| URL                                          | Shows                                                           |
+| -------------------------------------------- | --------------------------------------------------------------- |
+| `/`                                          | Home: search box, categories by group, article tabs             |
+| `/categories/{slug}`                         | A group or category: its articles, sort tabs, filters           |
+| `/articles/{slug}`                           | An article: category tree, book menu, contents, previous / next |
+| `/search`                                    | Search over categories, articles, sections and content          |
+| `/account/login`, `/account/register`, `/me` | End-user sign-in, sign-up, favorites and read later             |
+| `/files/{key}`                               | Opens an attached file through a fresh short-lived link         |
+
+Old `/docs`, `/skills` and `/guides` links redirect to the new pages.
+
+## Commands
 
 ```bash
-make up              # starts ml-public-site with the rest of the stack (http://localhost:81/)
-make fe-typecheck    # includes astro check for this app
-make openapi         # regenerates src/types/openapi.d.ts after an API change
-make e2e             # browser journeys end on these pages
+make up            # starts ml-public-site with the stack: http://localhost:81/
+make fe-typecheck  # includes astro check
+make openapi       # after an API change: regenerate src/types/openapi.d.ts
+make e2e           # browser journeys cover these pages
 ```
+
+## More
+
+- Behavior and rules: [docs/features/trang-public.md](../docs/features/trang-public.md)
+- Code layout and gotchas: [CLAUDE.md](CLAUDE.md)

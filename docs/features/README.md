@@ -1,42 +1,38 @@
-# Các tính năng
+# Features
 
-Mỗi tính năng một file: nó làm gì, màn hình nào, API nào, bảng nào, ai được dùng. Code là sự thật: tài liệu lệch với code thì sửa tài liệu, trong cùng commit sửa code.
+One file per feature: what it does, its screens, API, tables and who may use it. Update the file in the same commit as the code that changes the feature.
 
-| Tính năng | File | Tóm tắt |
+| Feature | File | In short |
 |---|---|---|
-| Đăng nhập | [dang-nhap.md](dang-nhap.md) | Đăng nhập bằng tên đăng nhập + mật khẩu, giữ phiên bằng cookie |
-| Quản trị viên | [quan-tri-vien.md](quan-tri-vien.md) | Thêm, sửa, xóa tài khoản quản trị, chọn vai trò |
-| Phân quyền động | [phan-quyen-dong.md](phan-quyen-dong.md) | Mỗi API là một quyền, quyền gom vào vai trò, vai trò gán cho admin |
-| Skill Ledger (đã bỏ 2026-10-20) | [skill-ledger.md](skill-ledger.md) | Lịch sử: kỹ năng, cấp độ, bằng chứng, mục tiêu học, nhãn. Thay bằng danh mục và bài viết ([ADR-0022](../adr/0022-trang-tai-lieu-kinh-nghiem.md)) |
-| Tìm kiếm | [tim-kiem.md](tim-kiem.md) | Ô tìm kiếm ở trang quản trị (bài viết, danh mục, file, thư mục) và trang public (bài viết, danh mục); gõ không dấu, gõ sai vẫn ra |
-| Nhật ký thay đổi | [nhat-ky-thay-doi.md](nhat-ky-thay-doi.md) | Ghi lại ai đổi gì, lúc nào, và mọi lần đăng nhập |
-| Trang public | [trang-public.md](trang-public.md) | Trang ai cũng xem được ở gốc `/`: trang chủ kiểu diễn đàn, trang danh mục có xếp hạng, bài viết bố cục trang tài liệu, tìm kiếm |
-| Danh mục và bài viết | [bai-viet.md](bai-viet.md) | Danh mục trang chủ (các bước làm phần mềm) và bài viết Markdown, sửa trên trang quản trị |
-| Nhập từ Obsidian | [nhap-tu-obsidian.md](nhap-tu-obsidian.md) | Đồng bộ ghi chú Obsidian có `publish: true` thành bài viết (cả nội dung, bài cha, danh mục, link) |
-| Việc nền và thông báo tức thì | [viec-nen-va-thong-bao.md](viec-nen-va-thong-bao.md) | Việc chạy lâu làm ở container riêng, xong thì báo ngay lên màn hình (dùng chung cho mọi tính năng) |
-| Quản lý file | [quan-ly-file.md](quan-ly-file.md) | Màn hình Files: thư mục, upload (kéo-thả, file tới 10 GB chia phần), tải về, đổi tên, di chuyển, xóa; file nằm trong MinIO |
-| Phòng ban | [phong-ban.md](phong-ban.md) | Nhóm quản trị viên theo phòng ban; khóa thư mục trong Files theo phòng ban |
-| Người dùng cuối | [nguoi-dung-cuoi.md](nguoi-dung-cuoi.md) | Người xem trang public tự đăng ký để lưu yêu thích, xem sau; admin khóa / mở, bật / tắt đăng ký |
+| Sign-in | [dang-nhap.md](dang-nhap.md) | User name + password, cookie session, signed-in devices, "remember me" |
+| Admins | [quan-tri-vien.md](quan-tri-vien.md) | Create, edit and delete admin accounts; assign roles |
+| Dynamic permissions | [phan-quyen-dong.md](phan-quyen-dong.md) | Every admin API is a permission; permissions form roles; roles go to admins |
+| Departments | [phong-ban.md](phong-ban.md) | Group admins by department; lock Files folders to departments |
+| End users | [nguoi-dung-cuoi.md](nguoi-dung-cuoi.md) | Public visitors sign up to keep favorites and a read-later list |
+| Categories and articles | [bai-viet.md](bai-viet.md) | Groups, categories and Markdown articles edited in the admin app |
+| Public site | [trang-public.md](trang-public.md) | The site at `/`: home, category pages, article reader, search |
+| Search | [tim-kiem.md](tim-kiem.md) | Admin and public search; works without Vietnamese accents and tolerates typos |
+| Files | [quan-ly-file.md](quan-ly-file.md) | Folders, uploads up to 10 GB, previews, trash; stored in MinIO |
+| Obsidian import | [nhap-tu-obsidian.md](nhap-tu-obsidian.md) | Notes with `publish: true` become articles |
+| Background jobs and live notifications | [viec-nen-va-thong-bao.md](viec-nen-va-thong-bao.md) | Long tasks run in a worker and notify the screen when done |
+| Audit log | [nhat-ky-thay-doi.md](nhat-ky-thay-doi.md) | Who changed what and when, plus every sign-in attempt |
+| Skill Ledger (removed 2026-10-20) | [skill-ledger.md](skill-ledger.md) | History only; replaced by categories and articles ([ADR-0022](../adr/0022-trang-tai-lieu-kinh-nghiem.md)) |
 
-## Quyền dùng chung cho mọi tính năng quản trị
+## Rules every admin feature shares
 
-Mỗi API quản trị là một quyền, cấp qua vai trò ([phân quyền động](phan-quyen-dong.md)). Hai vai trò có sẵn:
+**Permissions.** Each admin API is a permission granted through roles. Two roles come built in:
 
-| Vai trò | Xem | Thêm / sửa / xóa |
-|---|---|---|
-| Chủ (`owner`) | Được | Được |
-| Chỉ xem (`viewer`) | Được | Không: API trả 403, giao diện ẩn các nút Thêm / Sửa / Xóa |
+- `owner`: can do everything.
+- `viewer`: can read everything, but write calls get 403 and the admin app hides the add / edit / delete buttons.
 
-Vai trò tự tạo trên màn hình Vai trò chỉ thấy menu và nút ứng với quyền đã tick.
+Custom roles see only the menus and buttons for the permissions they hold.
 
-| Mã lỗi | Nghĩa |
-|---|---|
-| 401 | Chưa đăng nhập hoặc phiên hết hạn |
-| 403 | Đã đăng nhập nhưng không được làm việc này |
-| 422 | Dữ liệu gửi lên sai; `error.messages` ghi lỗi theo từng ô |
+**Errors.**
 
-## Kiểm tra form (từ 2026-10-25)
+- `401`: not signed in, or the session expired.
+- `403`: signed in but not allowed.
+- `422`: invalid input, with errors per field in `error.messages`.
 
-Mọi form của trang quản trị và trang public dùng cùng quy tắc với máy chủ (độ dài, ô bắt buộc, dạng link, ký tự cho phép). Một ô được kiểm tra khi rời khỏi nó, sau đó kiểm tra lại mỗi lần gõ; lỗi hiện ngay dưới ô. Nút lưu / gửi bị khóa cho tới khi mọi ô hợp lệ. Mở form sửa một bản ghi đang sai quy tắc thì lỗi hiện ngay. Lỗi chỉ máy chủ biết (tên đã có người dùng, tên miền email không có thật, sai mật khẩu) hiện dưới đúng ô đó sau khi gửi, và mất khi sửa ô.
+**Forms** (admin app and public site) use the same rules as the server. A field is checked when you leave it, then on every keystroke. Save stays disabled until every field is valid. Errors only the server can detect (name taken, wrong password) appear under their field after submit.
 
-Mọi API trả cùng một khung: `{ "data": …, "error": { "status", "code", "messages" } }`. Danh sách API đầy đủ: `laravel-api/openapi.json` (sinh bằng `make openapi`).
+Every API response has the same shape: `{ "data": …, "error": { "status", "code", "messages" } }`. The full list of endpoints is in `laravel-api/openapi.json`.
