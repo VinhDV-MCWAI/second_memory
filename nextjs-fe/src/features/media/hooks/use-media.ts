@@ -5,6 +5,7 @@ import { apiClient, API_ENDPOINTS, queryKeys } from '@/shared/api';
 import { useApiData } from '@/shared/hooks/use-api-data';
 import type { SortOrder } from '@/shared/config';
 import type { MediaItem, UnfinishedUpload } from '@/shared/types/models';
+import { awaitingMediaInfo, MEDIA_INFO_POLL_MS } from '../lib/media-info';
 
 const BASE = API_ENDPOINTS.MEDIA.BASE;
 
@@ -30,10 +31,12 @@ export function useMediaList({ folder, name, page, perPage, sortBy, sortOrder }:
     filters: name ? { folder, name } : { folder },
     sort_by: sortBy,
     sort_order: sortOrder,
+    // Thumbnails and durations arrive from a background job shortly after an upload (MEDIA-11)
+    refetchInterval: (rows) => (awaitingMediaInfo(rows) ? MEDIA_INFO_POLL_MS : false),
   });
 }
 
-/** Folder, rename / move and delete calls; each refreshes every cached folder listing. */
+/** Folder, rename / move, access (ADR-0017) and delete calls; each refreshes every cached folder listing. */
 export function useMediaActions() {
   const queryClient = useQueryClient();
   const refresh = () => queryClient.invalidateQueries({ queryKey: queryKeys.resource(BASE) });
@@ -48,6 +51,11 @@ export function useMediaActions() {
       apiClient.put<number>(`${BASE}/update/${id}`, input),
     onSuccess: refresh,
   });
+  const setAccess = useMutation({
+    mutationFn: ({ id, departmentIds }: { id: number; departmentIds: number[] }) =>
+      apiClient.put<number>(`${BASE}/access/${id}`, { department_ids: departmentIds }),
+    onSuccess: refresh,
+  });
   const remove = useMutation({
     mutationFn: (ids: number[]) => apiClient.post(`${BASE}/delete`, { ids }),
     onSuccess: refresh,
@@ -59,7 +67,7 @@ export function useMediaActions() {
     window.location.assign(data.url);
   };
 
-  return { createFolder, update, remove, download, refresh };
+  return { createFolder, update, setAccess, remove, download, refresh };
 }
 
 /** Your large uploads that stopped before the end (reload, network), to resume or discard. */

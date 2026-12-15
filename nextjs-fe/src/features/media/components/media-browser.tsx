@@ -9,10 +9,11 @@ import {
   ChevronRight,
   Download,
   Eye,
-  File as FileIcon,
   Folder,
   FolderInput,
   FolderPlus,
+  KeyRound,
+  Lock,
   Pencil,
   Trash,
   Trash2,
@@ -27,7 +28,7 @@ import { Input } from '@/components/ui/input';
 import { ADMIN_ROUTES, SORT_ORDER, type SortOrder } from '@/shared/config';
 import { usePermissions } from '@/shared/hooks/use-permissions';
 import { getApiErrorMessage, notification } from '@/shared/utils';
-import { formatTimestamp } from '@/shared/utils/date-formatter';
+import { formatDateTime } from '@/shared/utils/date-formatter';
 import type { MediaItem, UnfinishedUpload } from '@/shared/types/models';
 import {
   MEDIA_PER_PAGE,
@@ -37,16 +38,34 @@ import {
 } from '../hooks/use-media';
 import { useUploads, type UploadState } from '../hooks/use-uploads';
 import { discardUpload } from '../lib/uploader';
-import { crumbsOf, formatBytes, parentOf, ROOT } from '../lib/media-paths';
+import { crumbsOf, filesHref, formatBytes, formatFileSize, ROOT } from '../lib/media-paths';
 import { IconButton } from './icon-button';
-import { UsedBy } from './used-by';
+import { FileThumb } from './file-thumb';
+import { FolderAccessDialog } from './folder-access-dialog';
 import { MediaFieldDialog } from './media-field-dialog';
+import { MoveDialog } from './move-dialog';
 import { PreviewDialog } from './preview-dialog';
 import { UnfinishedUploads } from './unfinished-uploads';
 import { UploadPanel } from './upload-panel';
 
 /** laravel-api MediaConst::NAME_MAX / UploadStatus::PROCESSING. */
 const NAME_MAX = 255;
+/** MediaConst::NAME_PATTERN: one path segment, no slash, backslash or control character, not . or .. */
+const NAME_PATTERN = /^(?!\.{1,2}$)[^/\\\x00-\x1F\x7F]+$/u;
+/** MediaConst::BLOCKED_EXTENSIONS */
+const BLOCKED_EXTENSIONS = [
+  'exe',
+  'msi',
+  'bat',
+  'cmd',
+  'com',
+  'scr',
+  'ps1',
+  'sh',
+  'php',
+  'phtml',
+  'phar',
+];
 const STATUS_PROCESSING = 1;
 const ACTIVE: UploadState[] = ['waiting', 'uploading', 'processing'];
 
@@ -76,6 +95,7 @@ export function MediaBrowser() {
   const [dialog, setDialog] = useState<DialogState>(null);
   const [deleteIds, setDeleteIds] = useState<number[]>([]);
   const [previewing, setPreviewing] = useState<MediaItem | null>(null);
+  const [accessFor, setAccessFor] = useState<MediaItem | null>(null);
   const [dragging, setDragging] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -103,29 +123,27 @@ export function MediaBrowser() {
   const canUpdate = can('media.update');
   const canPreview = (item: MediaItem) => item.preview !== null && can('media.download-url');
   const canDelete = can('media.delete');
+  // The dialog lists departments by name
+  const canGrant = can('media.access') && can('department.list');
+  const isLocked = (item: MediaItem) => (item.department_ids?.length ?? 0) > 0;
 
   const nameSchema = z
     .string()
     .trim()
     .min(1, t('validation.nameRequired'))
     .max(NAME_MAX, t('validation.nameTooLong', { max: NAME_MAX }))
+    .refine((value) => NAME_PATTERN.test(value), t('validation.nameInvalid'))
     .refine(
-      (value) => !value.includes('/') && value !== '.' && value !== '..',
-      t('validation.nameInvalid'),
+      (value) =>
+        !value.includes('.') ||
+        !BLOCKED_EXTENSIONS.includes(value.split('.').pop()?.toLowerCase() ?? ''),
+      t('validation.extensionBlocked'),
     );
-  const folderSchema = z
-    .string()
-    .trim()
-    .regex(/^\/(?:[^/]+(?:\/[^/]+)*)?$/, t('validation.folderInvalid'));
 
   const openFolder = (path: string) => {
     setPage(1);
     setSelectedIds([]);
-    router.push(
-      path === ROOT
-        ? ADMIN_ROUTES.FILES
-        : `${ADMIN_ROUTES.FILES}?folder=${encodeURIComponent(path)}`,
-    );
+    router.push(filesHref(path));
   };
 
   const startUpload = (files: FileList | null) => {
@@ -178,11 +196,6 @@ export function MediaBrowser() {
     }
   };
 
-  // Links to evidence among the rows being deleted (folders count the files inside)
-  const attachedInDelete = data
-    .filter((item) => deleteIds.includes(item.id))
-    .reduce((sum, item) => sum + (item.attached_count ?? 0), 0);
-
   const confirmDelete = async () => {
     try {
       await actions.remove.mutateAsync(deleteIds);
@@ -206,12 +219,12 @@ export function MediaBrowser() {
             className="flex items-center gap-2 hover:underline"
             onClick={() => setPreviewing(item)}
           >
-            <FileIcon className="h-4 w-4 shrink-0 text-slate-400" aria-hidden />
+            <FileThumb item={item} />
             <span className="truncate">{item.name}</span>
           </button>
         ) : item.is_file ? (
           <span className="flex items-center gap-2">
-            <FileIcon className="h-4 w-4 shrink-0 text-slate-400" aria-hidden />
+            <FileThumb item={item} />
             <span className="truncate">{item.name}</span>
           </span>
         ) : (
@@ -222,25 +235,45 @@ export function MediaBrowser() {
           >
             <Folder className="h-4 w-4 shrink-0" aria-hidden />
             <span className="truncate">{item.name}</span>
+            {isLocked(item) && (
+              <span title={t('access.lockedIcon')} className="shrink-0">
+                <Lock
+                  className="h-3.5 w-3.5 text-amber-600"
+                  role="img"
+                  aria-label={t('access.lockedIcon')}
+                />
+              </span>
+            )}
           </button>
         ),
-    },
-    {
-      key: 'attached_count',
-      label: t('usedBy.column'),
-      render: (item) => <UsedBy item={item} />,
     },
     {
       key: 'size',
       label: t('size'),
       sortable: true,
-      render: (item) => (item.is_file ? formatBytes(item.size) : ''),
+      render: (item) => (item.is_file ? formatFileSize(item) : ''),
+    },
+    {
+      // Categories attaching the file and articles embedding it (ADR-0022)
+      key: 'used_in',
+      label: t('usedIn.title'),
+      render: (item) =>
+        item.used_in?.length ? (
+          <ul className="space-y-0.5 text-sm">
+            {item.used_in.map((use) => (
+              <li key={`${use.kind}-${use.id}`} className="truncate">
+                <span className="text-muted-foreground">{t(`usedIn.${use.kind}`)}:</span>{' '}
+                {use.title}
+              </li>
+            ))}
+          </ul>
+        ) : null,
     },
     {
       key: 'updated_at',
       label: t('updated'),
       sortable: true,
-      render: (item) => formatTimestamp(item.updated_at),
+      render: (item) => formatDateTime(item.updated_at),
     },
     {
       key: 'actions',
@@ -273,6 +306,11 @@ export function MediaBrowser() {
                 <FolderInput className="h-4 w-4" />
               </IconButton>
             </>
+          )}
+          {canGrant && !item.is_file && (
+            <IconButton label={t('access.open')} onClick={() => setAccessFor(item)}>
+              <KeyRound className="h-4 w-4" />
+            </IconButton>
           )}
           {canDelete && (
             <IconButton label={tCommon('delete')} onClick={() => setDeleteIds([item.id])}>
@@ -390,11 +428,13 @@ export function MediaBrowser() {
         loading={loading}
         showActions={false}
         sortBy={sortBy}
+        sortOrder={sortOrder}
         onSort={(column) => {
           setSortOrder(
             column === sortBy && sortOrder === SORT_ORDER.ASC ? SORT_ORDER.DESC : SORT_ORDER.ASC,
           );
           setSortBy(column);
+          setPage(1);
         }}
         selectedIds={canDelete ? selectedIds : undefined}
         onSelectionChange={canDelete ? setSelectedIds : undefined}
@@ -422,7 +462,6 @@ export function MediaBrowser() {
         open={dialog?.kind === 'folder'}
         onOpenChange={(open) => !open && setDialog(null)}
         title={t('newFolder')}
-        field="name"
         label={t('folderName')}
         initialValue=""
         submitLabel={t('create')}
@@ -433,7 +472,6 @@ export function MediaBrowser() {
         open={dialog?.kind === 'rename'}
         onOpenChange={(open) => !open && setDialog(null)}
         title={t('rename')}
-        field="name"
         label={t('newName')}
         initialValue={dialog?.kind === 'rename' ? dialog.item.name : ''}
         submitLabel={tCommon('save')}
@@ -444,21 +482,15 @@ export function MediaBrowser() {
             : Promise.resolve()
         }
       />
-      <MediaFieldDialog
-        open={dialog?.kind === 'move'}
-        onOpenChange={(open) => !open && setDialog(null)}
-        title={t('move')}
-        field="folder"
-        label={t('targetFolder')}
-        hint={t('targetFolderHint')}
-        initialValue={dialog?.kind === 'move' ? parentOf(dialog.item.path) : folder}
-        submitLabel={t('move')}
-        schema={folderSchema}
-        onSubmit={(value) =>
-          dialog?.kind === 'move'
-            ? actions.update.mutateAsync({ id: dialog.item.id, folder: value })
-            : Promise.resolve()
-        }
+      <MoveDialog
+        item={dialog?.kind === 'move' ? dialog.item : null}
+        onClose={() => setDialog(null)}
+        onMove={(id, target) => actions.update.mutateAsync({ id, folder: target })}
+      />
+      <FolderAccessDialog
+        folder={accessFor}
+        onClose={() => setAccessFor(null)}
+        onSave={(id, departmentIds) => actions.setAccess.mutateAsync({ id, departmentIds })}
       />
       <PreviewDialog
         item={previewing}
@@ -469,11 +501,7 @@ export function MediaBrowser() {
         open={deleteIds.length > 0}
         onOpenChange={(open) => !open && setDeleteIds([])}
         title={t('deleteTitle', { count: deleteIds.length })}
-        description={
-          attachedInDelete > 0
-            ? `${t('deleteDescription')} ${t('usedBy.deleteWarning', { count: attachedInDelete })}`
-            : t('deleteDescription')
-        }
+        description={t('deleteDescription')}
         onConfirm={confirmDelete}
         confirmText={tCommon('delete')}
         variant="destructive"

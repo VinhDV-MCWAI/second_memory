@@ -61,7 +61,6 @@
     "redirecting": "Redirecting",
     "reset": "Reset",
     "preview": "Preview",
-    "passwordRequired": "Password Required",
     "parentId": "Parent ID",
     "review": "Review",
     "next": "Next",
@@ -80,7 +79,8 @@
     "signIn": "Sign In",
     "signingIn": "Signing in...",
     "forgotPassword": "Forgot your password? Contact your administrator.",
-    "invalidCredentials": "Invalid username or password"
+    "invalidCredentials": "Invalid username or password",
+    "remember": "Keep me signed in on this device for 30 days"
   },
   "errors": {
     "pageNotFound": "Page Not Found",
@@ -114,19 +114,32 @@
   },
   "header": {
     "searchPlaceholder": "Search... (⌘K)",
-    "userMenu": "User menu"
+    "userMenu": "User menu",
+    "sessions": "Signed-in devices"
   },
   "navigation": {
     "navigateTo": "Navigate to...",
     "adminDashboard": "Admin Dashboard",
     "dashboard": "Dashboard",
     "masterData": "Master Data",
-    "skillLedger": "Skill Ledger",
-    "auditLog": "Audit log"
+    "auditLog": "Audit log",
+    "content": "Public content"
   },
   "search": {
     "placeholder": "Search...",
-    "filter": "Filter"
+    "filter": "Filter",
+    "title": "Search",
+    "description": "Articles (title, summary, text), categories, and file and folder names. Accents and case are ignored.",
+    "fuzzy": "No exact match — showing similar results",
+    "empty": "Nothing found for “{q}”",
+    "hint": "Type at least {min} characters",
+    "files": "Files",
+    "openFiles": "Open Files",
+    "articles": "Articles",
+    "categories": "Categories",
+    "private": "Private",
+    "openArticles": "Open Articles",
+    "openCategories": "Open Categories"
   },
   "dashboard": {
     "welcomeDescription": "Welcome back! Here's what's happening with your business today.",
@@ -140,7 +153,18 @@
     "totalUsers": "Total Users",
     "revenue": "Revenue",
     "totalOrders": "Total Orders",
-    "conversionRate": "Conversion Rate"
+    "conversionRate": "Conversion Rate",
+    "categories": "Categories",
+    "articles": "Articles",
+    "publicArticles": "Public articles",
+    "recentChanges": "Recent changes",
+    "noChanges": "No changes yet",
+    "views": "Article views",
+    "mostRead": "Most read",
+    "mostSaved": "Most saved",
+    "viewsCount": "{count, plural, one {# view} other {# views}}",
+    "savesCount": "{count, plural, one {# reader saved it} other {# readers saved it}}",
+    "noRanking": "Nothing yet"
   },
   "metadata": {
     "title": "Admin Dashboard",
@@ -190,20 +214,18 @@
   "entities": {
     "admin": "Admin",
     "admins": "Admins",
-    "skill": "Skill",
-    "skills": "Skills",
-    "skillDescription": "Skill Description",
-    "skillDescriptions": "Skill Descriptions",
     "file": "File",
     "files": "Files",
-    "tag": "Tag",
-    "tags": "Tags",
-    "evidence": "Evidence",
-    "evidenceMany": "Evidence",
-    "goal": "Goal",
-    "goals": "Goals",
     "role": "Role",
-    "roles": "Roles"
+    "roles": "Roles",
+    "department": "Department",
+    "departments": "Departments",
+    "endUser": "End user",
+    "endUsers": "End users",
+    "contentCategory": "Category",
+    "contentCategories": "Categories",
+    "article": "Article",
+    "articles": "Articles"
   },
   "fields": {
     "id": "ID",
@@ -245,7 +267,18 @@
     "achievedOn": "Achieved on",
     "skills": "Skills",
     "permissions": "Permissions",
-    "adminCount": "Admins"
+    "adminCount": "Admins",
+    "code": "Code",
+    "departments": "Departments",
+    "isActive": "Active",
+    "displayName": "Display name",
+    "savedCount": "Saved",
+    "lastLoginAt": "Last sign-in",
+    "slug": "Path",
+    "articleCount": "Articles",
+    "subPages": "Sub-pages",
+    "order": "Order",
+    "categories": "Categories"
   },
   "management": {
     "title": "{entity} Management",
@@ -254,6 +287,7 @@
   "savedFilters": {
     "filterName": "Filter name",
     "filterDeleted": "Filter deleted",
+    "appliedFilter": "Applied filter: {name}",
     "filterSaved": "Filter saved successfully",
     "deleteFilterConfirm": "Are you sure you want to delete this filter?",
     "enterFilterName": "Please enter a filter name",
@@ -267,6 +301,11 @@
   },
   "upload": {
     "avatar": "Avatar",
+    "clickToUpload": "Click to upload",
+    "invalidFileType": "Only {accept} files are allowed",
+    "fileSizeExceeded": "The file is larger than {maxSize}MB",
+    "avatarPreview": "Avatar preview",
+    "orDragAndDrop": "or drag and drop",
     "imageFormats": "PNG, JPG, GIF up to {maxSize}MB"
   },
   "forms": {
@@ -316,7 +355,14 @@
       "targetLevel": "Target level",
       "targetDate": "Target date",
       "note": "Note",
-      "permissions": "Permissions"
+      "permissions": "Permissions",
+      "code": "Code",
+      "departments": "Departments",
+      "newPassword": "New password",
+      "newPasswordHint": "Leave empty to keep the current password. There is no \"forgot password\" e-mail: set one here when an end user asks.",
+      "activeEndUser": "Can sign in (untick to lock: signed out at once)",
+      "body": "Content (Markdown)",
+      "categories": "Categories"
     },
     "placeholders": {
       "urlExample": "https://example.com",
@@ -330,7 +376,8 @@
       "deviceName": "Device Name",
       "ipAddress": "IP Address",
       "settingKey": "e.g. privacy_policy",
-      "settingValue": "https://example.com/privacy"
+      "settingValue": "https://example.com/privacy",
+      "noDepartments": "No departments yet"
     }
   },
   "auditLog": {
@@ -353,7 +400,12 @@
       "skill_level": "Skill level",
       "learning_goal": "Goal",
       "evidence": "Evidence",
-      "tag": "Tag"
+      "tag": "Tag",
+      "department": "Department",
+      "end_user": "End user",
+      "app_setting": "Setting",
+      "content_category": "Category",
+      "article": "Article"
     }
   },
   "history": {
@@ -416,9 +468,6 @@
       "required": "Description is required",
       "maxLength": "Description cannot exceed {max} characters"
     },
-    "link": {
-      "required": "Link is required"
-    },
     "image": {
       "required": "Image is required"
     },
@@ -431,38 +480,14 @@
       "required": "Value is required",
       "maxLength": "Value cannot exceed {max} characters"
     },
-    "skillName": {
-      "required": "Name is required",
-      "maxLength": "Name cannot exceed {max} characters"
-    },
     "category": {
       "required": "Category is required",
       "maxLength": "Category cannot exceed {max} characters"
-    },
-    "tagName": {
-      "required": "Name is required",
-      "maxLength": "Name cannot exceed {max} characters"
-    },
-    "level": {
-      "required": "Level is required"
-    },
-    "reason": {
-      "maxLength": "Reason cannot exceed {max} characters"
-    },
-    "changedOn": {
-      "future": "The date cannot be in the future"
-    },
-    "evidenceTitle": {
-      "required": "Title is required",
-      "maxLength": "Title cannot exceed {max} characters"
     },
     "url": {
       "invalid": "Enter an http or https link",
       "linkOrFile": "Give a link or attach at least one file",
       "maxLength": "The link cannot exceed {max} characters"
-    },
-    "occurredOn": {
-      "required": "Date is required"
     },
     "summary": {
       "maxLength": "Summary cannot exceed {max} characters"
@@ -470,18 +495,39 @@
     "mediaIds": {
       "maxLength": "At most {max} files"
     },
-    "skillIds": {
-      "required": "Pick at least one skill"
-    },
-    "skill": {
-      "required": "Skill is required"
-    },
     "note": {
       "maxLength": "Note cannot exceed {max} characters"
     },
     "roleName": {
       "required": "Name is required",
       "maxLength": "Name cannot exceed {max} characters"
+    },
+    "departmentCode": {
+      "required": "Code is required",
+      "maxLength": "Code cannot exceed {max} characters"
+    },
+    "departmentName": {
+      "required": "Name is required",
+      "maxLength": "Name cannot exceed {max} characters"
+    },
+    "categoryName": {
+      "required": "Name is required",
+      "maxLength": "Name cannot exceed {max} characters"
+    },
+    "articleTitle": {
+      "required": "Title is required",
+      "maxLength": "Title cannot exceed {max} characters"
+    },
+    "articleBody": {
+      "required": "Content is required",
+      "maxLength": "Content cannot exceed {max} characters"
+    },
+    "attachmentTitle": {
+      "required": "Give the attachment a title",
+      "maxLength": "The title cannot exceed {max} characters"
+    },
+    "birth": {
+      "range": "Pick a date between {min} and {max}"
     }
   },
   "advancedSearch": {
@@ -508,54 +554,6 @@
   "delete": "Delete",
   "previous": "Previous",
   "next": "Next",
-  "ledger": {
-    "public": "Public",
-    "private": "Private",
-    "noTags": "No tags yet",
-    "levels": {
-      "title": "Level history",
-      "description": "Every level change, newest first. Entries cannot be edited.",
-      "empty": "No level changes yet",
-      "record": "Record level change",
-      "recording": "Recording",
-      "recorded": "Level recorded",
-      "by": "by {name}"
-    },
-    "noSkills": "Create a skill first",
-    "importedHint": "Imported from Obsidian: edit the title, link, date, summary, skills and tags in the vault.",
-    "files": {
-      "empty": "No files attached",
-      "attach": "Attach files",
-      "deleted": "Deleted",
-      "deletedHint": "Deleted in Files. It stays attached; restore it from the Files trash to show it again.",
-      "moveUp": "Move up",
-      "moveDown": "Move down",
-      "remove": "Remove {name}",
-      "count": "{count, plural, one {# file} other {# files}} attached"
-    },
-    "achievedHint": "Achieved goals keep their target; only the date and note can change.",
-    "search": {
-      "title": "Search",
-      "description": "Skills, goals and evidence. Accents and case are ignored.",
-      "fuzzy": "No exact match — showing similar results",
-      "empty": "Nothing found for “{q}”",
-      "hint": "Type at least {min} characters",
-      "skills": "Skills",
-      "goals": "Goals",
-      "evidence": "Evidence",
-      "openList": "Open list"
-    },
-    "dashboard": {
-      "skills": "Skills",
-      "publicSkills": "Public skills",
-      "evidence": "Evidence",
-      "publicEvidence": "Public evidence",
-      "openGoals": "Open goals",
-      "levels": "Skills per level",
-      "recentActivity": "Recent changes",
-      "noActivity": "No changes yet"
-    }
-  },
   "permissions": {
     "feature": "Feature",
     "wholeFeature": "All of {feature}",
@@ -577,7 +575,18 @@
       "multipart-complete": "Finish large upload",
       "multipart-abort": "Cancel upload",
       "test": "Run test",
-      "status": "Status"
+      "status": "Status",
+      "registration": "View sign-up switch",
+      "registration-update": "Open / close sign-up",
+      "access": "Lock to departments",
+      "move": "Move",
+      "preview": "Preview",
+      "multipart-resume": "Resume upload",
+      "multipart-unfinished": "Unfinished uploads",
+      "trash-list": "View trash",
+      "trash-restore": "Restore from trash",
+      "trash-delete": "Delete forever",
+      "trash-empty": "Empty trash"
     },
     "features": {
       "admin-mst": "Admins",
@@ -592,7 +601,9 @@
       "search": "Search",
       "skill": "Skills",
       "skill-level": "Skill levels",
-      "tag": "Tags"
+      "tag": "Tags",
+      "department": "Departments",
+      "end-user": "End users"
     },
     "builtInName": "Built-in role: the name cannot change.",
     "ownerHasAll": "The owner role always has every permission.",
@@ -613,6 +624,11 @@
     "dropNow": "Drop to upload into this folder",
     "name": "Name",
     "size": "Size",
+    "usedIn": {
+      "title": "Used in",
+      "category": "Category",
+      "article": "Article"
+    },
     "updated": "Updated",
     "processing": "Processing",
     "download": "Download",
@@ -622,17 +638,10 @@
     "folderName": "Folder name",
     "newName": "New name",
     "targetFolder": "Target folder",
-    "targetFolderHint": "A folder path such as /Docs or /Docs/2026; / is the top level.",
     "create": "Create",
     "deleteSelected": "Delete ({count})",
     "deleteTitle": "Delete {count, plural, one {# item} other {# items}}?",
     "deleteDescription": "A folder is deleted with everything inside. MinIO keeps deleted files for 30 days, so they can still be restored.",
-    "usedBy": {
-      "column": "Evidence",
-      "file": "Attached to {count, plural, one {# evidence} other {# evidence}}: {titles}",
-      "folder": "Files inside are attached to evidence {count, plural, one {# time} other {# times}}",
-      "deleteWarning": "{count, plural, one {# attachment} other {# attachments}} to evidence will show as Deleted until the files are restored."
-    },
     "deleted": "Deleted",
     "uploads": {
       "title": "Uploads",
@@ -698,9 +707,27 @@
     "validation": {
       "nameRequired": "Enter a name",
       "nameTooLong": "At most {max} characters",
-      "nameInvalid": "A name cannot contain / or be . or ..",
-      "folderInvalid": "Start with / and do not end with / (for example /Docs)"
-    }
+      "nameInvalid": "A name cannot contain / or \\, control characters, or be . or ..",
+      "extensionBlocked": "This file type is not allowed"
+    },
+    "access": {
+      "open": "Access",
+      "title": "Access to {name}",
+      "description": "Tick departments to lock this folder: only their members (and owners) can see and use it and everything inside. Tick none to open it to everyone with Files rights.",
+      "save": "Save",
+      "locked": "Folder locked to the chosen departments",
+      "opened": "Folder opened to everyone with Files rights",
+      "failed": "Could not change the access",
+      "lockedHint": "Locked: admins outside these departments will not see this folder.",
+      "openHint": "Open: everyone with Files rights sees this folder.",
+      "lockedIcon": "Locked to departments"
+    },
+    "topLevel": "/ (top level)",
+    "expand": "Open {name}",
+    "collapse": "Close {name}",
+    "loadingFolders": "Loading…",
+    "moveNamed": "Move {name}",
+    "moveFailed": "Could not move it, try again"
   },
   "backgroundTasks": {
     "title": "Background jobs",
@@ -716,5 +743,90 @@
     "discardDescription": "You have changes that are not saved. Closing now will lose them.",
     "discard": "Discard",
     "keepEditing": "Keep editing"
+  },
+  "sessions": {
+    "title": "Signed-in devices",
+    "description": "Where your account is signed in. Sign out a device you do not recognise or no longer use.",
+    "device": "Device",
+    "ipAddress": "IP address",
+    "signedIn": "Signed in",
+    "lastActive": "Last active",
+    "thisDevice": "This device",
+    "unknownDevice": "Unknown device",
+    "deviceName": "{browser} on {os}",
+    "signOut": "Sign out",
+    "signOutOthers": "Sign out all other devices",
+    "signOutTitle": "Sign out this device?",
+    "signOutDescription": "{device} will have to sign in again.",
+    "signOutOthersTitle": "Sign out all other devices?",
+    "signOutOthersDescription": "Every device except this one will have to sign in again.",
+    "signedOut": "{count, plural, =0 {No device was signed out} one {Signed out one device} other {Signed out # devices}}",
+    "failed": "Could not sign out. Try again.",
+    "onlyThisDevice": "You are signed in on this device only.",
+    "remembered": "Kept signed in until"
+  },
+  "endUsers": {
+    "registrationOpen": "Visitors can create an account on the public site",
+    "registrationHint": "Untick to close sign-up; existing accounts keep working.",
+    "registrationSaved": "Sign-up setting saved"
+  },
+  "content": {
+    "viewOnSite": "Open on the public site",
+    "public": "Public",
+    "private": "Private",
+    "noGroup": "None: top level (a group)",
+    "parent": "Parent article",
+    "noParent": "None: a page of its own",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "subPages": "Sub-pages",
+    "subPagesHint": "Shown in this order in the book menu.",
+    "noSubPages": "No sub-pages yet: choose this article as the parent of another one.",
+    "attachments": "Attachments (evidence)",
+    "attachmentsHint": "Links or files shown on the category page.",
+    "addLink": "Add link",
+    "attachFiles": "Attach files",
+    "noAttachments": "No attachments",
+    "attachmentTitle": "Title",
+    "attachmentUrl": "Link",
+    "attachmentNote": "Note",
+    "remove": "Remove {name}",
+    "fileDeleted": "Deleted in Files",
+    "fileLocked": "Locked folder",
+    "noCategories": "Create a category first",
+    "descriptionHint": "Markdown, shown on the category page.",
+    "editor": {
+      "write": "Write",
+      "preview": "Preview",
+      "insertFile": "Insert file",
+      "insertArticle": "Insert article",
+      "rendering": "Rendering…",
+      "previewFailed": "The preview could not be rendered",
+      "hint": "Markdown. [[slug]] links to an article, ![[slug]] on its own line shows it here, ![[slug#Heading]] shows one section, ![[file:id]] shows a file. HTML is shown as text."
+    },
+    "picker": {
+      "title": "Insert an article",
+      "description": "Link: a link to it. Embed: its whole content shows here (private articles stay hidden on the public site).",
+      "search": "Search by title",
+      "link": "Link",
+      "embed": "Embed"
+    },
+    "parentCategory": "Parent category",
+    "pickCategories": "Choose categories",
+    "searchCategories": "Search categories",
+    "selectShown": "Select all shown",
+    "clearShown": "Clear shown",
+    "selectedCount": "{count} selected",
+    "noCategoryMatches": "No category matches",
+    "searchArticles": "Search articles",
+    "noArticleMatches": "No article matches",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
+    "expandNamed": "Expand {name}",
+    "collapseNamed": "Collapse {name}",
+    "dragNamed": "Drag {name}",
+    "dragHint": "Drag a row by its handle: drop on the top or bottom edge of another row to place it above or below, in the middle to put it inside.",
+    "dragNotWhileSearching": "Clear the search to drag rows.",
+    "noCategoriesYet": "No categories yet"
   }
 }

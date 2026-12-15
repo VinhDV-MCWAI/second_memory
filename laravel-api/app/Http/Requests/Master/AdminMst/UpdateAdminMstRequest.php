@@ -10,6 +10,8 @@ use App\Enums\Gender;
 use App\Enums\IsActive;
 use App\Enums\IsDelete;
 use App\Models\Master\AdminMst;
+use App\Models\Master\Department;
+use App\Rules\EmailDomainExists;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -44,7 +46,7 @@ class UpdateAdminMstRequest extends FormRequest
     {
         return [
             'id' => ['required', 'integer', 'min:'.CommonVal::MIN_INTEGER, 'max:'.CommonVal::MAX_INTEGER, Rule::exists(AdminMst::class, 'id')],
-            'email' => ['required', 'email:rfc,dns', 'min:'.CommonVal::MIN_VARCHAR, 'max:30', Rule::unique('admin_mst')->ignore($this->route('id'))],
+            'email' => ['required', 'email:rfc', 'min:'.CommonVal::MIN_VARCHAR, 'max:30', Rule::unique('admin_mst')->ignore($this->route('id')), ...(config('app.email_dns_check') ? [new EmailDomainExists] : [])],
             'user_name' => ['required', 'string', 'min:'.CommonVal::MIN_VARCHAR, 'max:50', Rule::unique('admin_mst', 'user_name')->ignore($this->route('id'))],
             'password' => ['nullable', 'string', 'min:'.CommonVal::MIN_VARCHAR, 'max:100'],
             'first_name' => ['required', 'string', 'min:'.CommonVal::MIN_VARCHAR, 'max:20'],
@@ -57,6 +59,8 @@ class UpdateAdminMstRequest extends FormRequest
             'is_active' => ['required', Rule::enum(IsActive::class)],
             'role_ids' => ['sometimes', 'array'],
             'role_ids.*' => ['integer', 'distinct', Rule::exists(Role::class, 'id')],
+            'department_ids' => ['sometimes', 'array'],
+            'department_ids.*' => ['integer', 'distinct', Rule::exists(Department::class, 'id')],
             'avatar' => ['nullable', 'string', 'min:'.CommonVal::MIN_VARCHAR, 'max:30'],
             // 'is_delete' => ['required', Rule::enum(IsDelete::class),], // Removed required check for update
             'is_delete' => ['nullable', Rule::enum(IsDelete::class)],
@@ -78,6 +82,7 @@ class UpdateAdminMstRequest extends FormRequest
             'status' => __('messages.status'),
             'is_active' => __('messages.is_active'),
             'role_ids' => __('messages.role'),
+            'department_ids' => __('messages.department'),
             'avatar' => __('messages.avatar'),
             'is_delete' => __('messages.is_delete'),
         ];

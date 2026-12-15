@@ -1,6 +1,6 @@
 # Mục tiêu và cách làm việc
 
-Cập nhật: 2026-10-09. Lý do đổi hướng: [ADR-0012](../adr/0012-restore-features-dev-first.md).
+Cập nhật: 2026-10-17. Lý do đổi hướng: [ADR-0012](../adr/0012-restore-features-dev-first.md); mục tiêu 5: [ADR-0018](../adr/0018-lifecycle-practice-track.md).
 
 ## Mục tiêu
 
@@ -10,6 +10,7 @@ Second Memory là hệ thống quản lý kiến thức cá nhân, tự host. T�
 2. **Code sạch, dễ hiểu.** Mỗi thư mục, mỗi file có lý do tồn tại rõ ràng.
 3. **Làm nhanh trên dev.** Build nhanh, sửa lỗi nhanh, test nhanh. Staging và production làm sau, khi sản phẩm đã hoàn thiện.
 4. **Tài liệu dễ đọc.** Viết tiếng Việt, gọi tính năng bằng tên đầy đủ.
+5. **Luyện quy trình làm phần mềm kiểu doanh nghiệp** trên chính các tính năng thật: nhận yêu cầu → làm rõ → phân tích → thiết kế → làm → test → QA → đóng gói → triển khai → bàn giao. CI/CD tự động chỉ làm khi chủ dự án yêu cầu.
 
 ## Luồng làm một việc
 
@@ -37,7 +38,7 @@ Các việc sau **luôn** phải qua bước ③:
 - thêm thư viện mới;
 - đổi cách đăng nhập, phân quyền, cấu trúc DB.
 
-Không dùng câu trả lời của vai giả lập (PO, QA, Ops do AI đóng) để quyết định thay chủ dự án.
+Việc lớn đi đủ vòng đời theo [sổ tay quy trình](../handbook/README.md). Không có vai giả lập do AI đóng: các vai trong sổ tay là ghi chép kinh nghiệm làm việc với người đặt yêu cầu, người kiểm thử, người vận hành… (chủ dự án quyết 2026-10-19).
 
 ## Mẫu "Đề xuất"
 
@@ -71,17 +72,9 @@ Lệnh chi tiết và cách xử lý lỗi: [dev-guide.md](../dev-guide.md).
 
 ## Dọn dẹp khi xong việc
 
-Làm trước khi đánh dấu xong mỗi việc (từ 2026-10-15):
+Làm trước khi đánh dấu xong mỗi việc: theo bảng kiểm trong [hướng dẫn dọn dẹp](../runbooks/don-dep.md) (rác Docker bằng `make clean`, dữ liệu thử tên `TMP …` trên DB dev, file thử trong MinIO, container tạm, code chết, tài liệu nhắc tới thứ đã xóa).
 
-| Dọn gì | Cách làm |
-|---|---|
-| Rác Docker: ảnh không tên, ảnh production cũ, ổ đĩa tạm không dùng, bộ nhớ đệm build quá 7 ngày, kết quả test cũ | `make clean`. Không đụng dữ liệu dev, container đang chạy, ảnh còn container dùng |
-| Code chết, đoạn code comment lại, file `.bak`, file thử | Xóa hẳn, không comment lại |
-| File, thư mục, dữ liệu thử tạo ra trong lúc làm (file upload thử, tài khoản thử, script tạm) | Xóa, trừ khi là dữ liệu mẫu của `make seed` |
-| Container hoặc môi trường dựng tạm để thử | Tắt và xóa khi không còn việc nào dùng |
-| Tài liệu nhắc tới thứ đã xóa | Sửa theo |
-
-Xóa thư mục có trong git, hoặc dữ liệu không tạo lại được (DB dev, file trong MinIO dev): hỏi chủ dự án trước.
+Xóa thư mục có trong git, hoặc dữ liệu không tạo lại được (DB dev, file trong MinIO dev) mà không phải do chính việc đó tạo ra: hỏi chủ dự án trước.
 
 ## Việc tạm dừng
 
@@ -89,7 +82,7 @@ Những phần dưới đây giữ nguyên code, không phát triển tiếp cho
 
 | Phần | Thư mục | Lý do dừng |
 |---|---|---|
-| Đăng nhập và phân quyền: mọi việc mới hoặc nâng cấp (màn hình phiên đăng nhập, ghi nhớ đăng nhập, các mục "Nâng cấp để dành" trong [dang-nhap.md](../features/dang-nhap.md), thêm loại quyền, quyền theo dữ liệu, người dùng cuối, phòng ban, chính sách) | `laravel-api` (auth, permission), màn hình Vai trò | Chủ dự án tập trung vào tính năng khác (quyết 2026-10-14, mở rộng sang phân quyền 2026-10-15). **Chỉ làm khi chủ dự án yêu cầu**, không tự đề xuất. Tính năng mới vẫn khai quyền như cũ (đặt tên route, `make permissions`) |
+| Đăng nhập và phân quyền: mọi việc mới hoặc nâng cấp **trừ** những việc chủ dự án đã yêu cầu ngày 2026-10-15 (Màn hình Phiên đăng nhập, Ghi nhớ đăng nhập, phòng ban và chính sách theo thư mục Files). Vẫn dừng: các mục còn lại của "Nâng cấp để dành" trong [dang-nhap.md](../features/dang-nhap.md), thêm loại quyền khác, người dùng cuối | `laravel-api` (auth, permission), màn hình Vai trò | Chủ dự án tập trung vào tính năng khác (quyết 2026-10-14, mở rộng sang phân quyền 2026-10-15). **Chỉ làm khi chủ dự án yêu cầu**, không tự đề xuất. Tính năng mới vẫn khai quyền như cũ (đặt tên route, `make permissions`) |
 | Bản demo prod-like | `infra/`, `make cd` | Chỉ làm dev trên máy. Container `sm-prod-like-*` đã tắt ngày 2026-10-15 (dữ liệu demo còn); xóa hẳn: `make tf-destroy` |
 | Dựng staging / production bằng Terraform | `infra/` | Chỉ cần khi sản phẩm hoàn thiện |
 | Đo tải, đo hiệu năng | `perf/` | Đo sau khi có đủ tính năng |

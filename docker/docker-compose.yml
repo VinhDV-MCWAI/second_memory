@@ -1,11 +1,21 @@
 name: my_LM
 
+# Every container keeps at most 3 × 10 MB of logs (Docker's default json-file log never stops growing)
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
 services:
   # PostgreSQL Database
   ml-postgres:
     container_name: ml-postgres
-    image: postgres:16.15-alpine3.24
+    # pg_hba.conf is copied into the image, not mounted (docker/postgres/Dockerfile, OPS-05)
+    build:
+      context: ./postgres
     restart: unless-stopped
+    logging: *logging
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
@@ -14,68 +24,87 @@ services:
       PGDATA: /var/lib/postgresql/data/pgdata
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./postgres/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
     ports:
       - "${POSTGRES_PORT_OUTSIDE_ENV}:${POSTGRES_PORT_INSIDE_ENV}"
     command: >
-      postgres -c shared_buffers=256MB -c max_connections=200 -c effective_cache_size=512MB -c maintenance_work_mem=64MB -c checkpoint_completion_target=0.9 -c wal_buffers=16MB -c default_statistics_target=100 -c random_page_cost=1.1 -c effective_io_concurrency=200 -c work_mem=4MB -c min_wal_size=1GB -c max_wal_size=4GB -c hba_file=/etc/postgresql/pg_hba.conf
+      postgres -c shared_buffers=256MB -c max_connections=200 -c effective_cache_size=512MB -c maintenance_work_mem=64MB -c checkpoint_completion_target=0.9 -c wal_buffers=16MB -c default_statistics_target=100 -c random_page_cost=1.1 -c effective_io_concurrency=200 -c work_mem=4MB -c min_wal_size=80MB -c max_wal_size=512MB -c hba_file=/etc/postgresql/custom/pg_hba.conf
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 10s
+      start_period: 30s
+      # Checked every second while starting, so the services that wait for it start at once
+      start_interval: 1s
     networks:
       - app-network
     deploy:
       resources:
         limits:
-          memory: 1G
+          memory: 768M
         reservations:
-          memory: 512M
+          memory: 256M
 
   # Redis Cache
   ml-redis:
     container_name: ml-redis
-    image: redis:7.4.11-alpine3.21
+    # redis.conf is copied into the image, not mounted (docker/redis/Dockerfile, OPS-05)
+    build:
+      context: ./redis
     restart: unless-stopped
+    logging: *logging
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD}
     volumes:
       - redis_data:/data
-      - ./redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
     ports:
       - "${REDIS_PORT_OUTSIDE_ENV}:${REDIS_PORT_INSIDE_ENV}"
-    # Exec form so the image entrypoint drops to the redis user (a `sh -c` command ran as root)
-    command: ["redis-server", "/usr/local/etc/redis/redis.conf", "--requirepass", "${REDIS_PASSWORD}"]
+    # The password goes into a config file written at start instead of the command line (seen by
+    # `ps` and `docker inspect`); calling the image entrypoint again drops Redis to the redis user.
+    # rm first: on a restart the file from the last run is still there, owned by redis, and the
+    # kernel (fs.protected_regular) stops even root from rewriting it in the sticky /tmp
+    command:
+      - sh
+      - -c
+      - >-
+        umask 077 &&
+        rm -f /tmp/redis-auth.conf &&
+        printf 'include /usr/local/etc/redis/redis.conf\nrequirepass %s\n' "$$REDIS_PASSWORD" > /tmp/redis-auth.conf &&
+        chown redis:redis /tmp/redis-auth.conf &&
+        exec docker-entrypoint.sh redis-server /tmp/redis-auth.conf
     healthcheck:
-      test: ["CMD-SHELL", "redis-cli --no-auth-warning -a \"$$REDIS_PASSWORD\" ping | grep -q PONG"]
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
       interval: 10s
       timeout: 3s
       retries: 5
-      start_period: 5s
+      start_period: 30s
+      start_interval: 1s
     networks:
       - app-network
     deploy:
       resources:
         limits:
-          memory: 512M
+          # Above maxmemory in redis/redis.conf
+          memory: 256M
         reservations:
-          memory: 128M
+          memory: 32M
 
   # PHP-FPM for Laravel
   ml-php:
     container_name: ml-php
+    # Built once here; ml-queue, ml-scheduler and ml-reverb run the same image
+    image: my_lm-ml-php
     build:
       context: ../laravel-api
       dockerfile: ../docker/laravel/Dockerfile
       target: development
     restart: unless-stopped
+    logging: *logging
     working_dir: /var/www/laravel-api
     volumes:
       - ../laravel-api:/var/www/laravel-api
-      - ./laravel/php.ini:/usr/local/etc/php/conf.d/custom.ini:ro
-      - ./laravel/docker-entrypoint.sh:/usr/local/bin/docker-entrypoint.sh:ro
+      # Folder mount (see ml-postgres): the entrypoint and php.ini (Dockerfile: PHP_INI_SCAN_DIR)
+      - ./laravel:/opt/ml-docker:ro
     environment:
       DB_CONNECTION: pgsql
       DB_HOST: ${POSTGRES_HOST_INSIDE_ENV}
@@ -101,7 +130,8 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 90s
+      start_period: 120s
+      start_interval: 2s
     networks:
       - app-network
     deploy:
@@ -118,18 +148,20 @@ services:
   ml-queue:
     &laravel-worker
     container_name: ml-queue
-    build:
-      context: ../laravel-api
-      dockerfile: ../docker/laravel/Dockerfile
-      target: development
+    image: my_lm-ml-php
+    # Never pulled: `up` builds it for ml-php first
+    pull_policy: never
     restart: unless-stopped
+    logging: *logging
+    # A tiny init as PID 1 passes the stop signal on, so `docker stop` ends them cleanly instead of killing after the timeout
+    init: true
     working_dir: /var/www/laravel-api
     entrypoint: ["php", "artisan"]
     # --timeout below the queue's retry_after (config/queue.php); a code change needs `make workers-restart`
     command: ["queue:work", "redis", "--sleep=1", "--timeout=900", "--max-time=3600"]
     volumes:
       - ../laravel-api:/var/www/laravel-api
-      - ./laravel/php.ini:/usr/local/etc/php/conf.d/custom.ini:ro
+      - ./laravel:/opt/ml-docker:ro
     environment:
       DB_CONNECTION: pgsql
       DB_HOST: ${POSTGRES_HOST_INSIDE_ENV}
@@ -145,16 +177,22 @@ services:
     depends_on:
       ml-php:
         condition: service_healthy
+    # The worker finishes the job it holds before it stops; longer jobs are retried after the restart
+    stop_grace_period: 30s
     healthcheck:
-      test: ["CMD-SHELL", "grep -q artisan /proc/1/cmdline"]
+      # PID 1 is the init, the worker its child; [a] keeps the check's own shell from matching
+      test: ["CMD-SHELL", "pgrep -f '[a]rtisan' >/dev/null"]
       interval: 30s
       timeout: 5s
       retries: 3
+      start_period: 10s
+      start_interval: 2s
     networks:
       - app-network
     deploy:
       resources:
         limits:
+          # ffmpeg thumbnails run here
           memory: 512M
         reservations:
           memory: 64M
@@ -164,6 +202,13 @@ services:
     <<: *laravel-worker
     container_name: ml-scheduler
     command: ["schedule:work"]
+    stop_grace_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 32M
 
   # WebSocket server for live notifications; browsers reach it through nginx (/app/...)
   ml-reverb:
@@ -176,6 +221,14 @@ services:
       timeout: 5s
       retries: 3
       start_period: 10s
+      start_interval: 2s
+    stop_grace_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+        reservations:
+          memory: 32M
 
   # Next.js Frontend
   ml-nextjs:
@@ -188,6 +241,9 @@ services:
       args:
         APP: nextjs-fe
     restart: unless-stopped
+    logging: *logging
+    # Node as PID 1 ignores the stop signal: without an init `docker stop` kills it after the timeout
+    init: true
     volumes:
       - ../nextjs-fe:/repo/nextjs-fe
       - /repo/nextjs-fe/.next
@@ -206,12 +262,13 @@ services:
       test:
         [
           "CMD-SHELL",
-          "wget --no-verbose --tries=1 --spider --timeout=15 http://localhost:${NEXTJS_PORT_INSIDE_ENV}/ || exit 1",
+          "wget --no-verbose --tries=1 --spider --timeout=15 http://localhost:${NEXTJS_PORT_INSIDE_ENV}/admin/login || exit 1",
         ]
       interval: 45s
       timeout: 20s
       retries: 5
-      start_period: 90s
+      start_period: 120s
+      start_interval: 3s
     networks:
       - app-network
     deploy:
@@ -223,56 +280,59 @@ services:
           memory: 512M
           cpus: "1"
 
-  # Next.js Documentation Frontend
-  ml-nextjs-docs:
-    container_name: ml-nextjs-docs
+  # Public site (public-site/, Astro, ADR-0019, ADR-0021): every path but /admin, no login needed
+  ml-public-site:
+    container_name: ml-public-site
     build:
       # Repo root context: installs from the workspace root pnpm-lock.yaml
       context: ..
-      dockerfile: docker/nextjs/Dockerfile
+      dockerfile: docker/public-site/Dockerfile
       target: development
-      args:
-        APP: nextjs-docs
     restart: unless-stopped
+    logging: *logging
+    # Clean stop (see ml-nextjs); a killed Astro also leaves its lock file .astro/dev.json behind
+    init: true
     volumes:
-      - ../nextjs-docs:/repo/nextjs-docs
-      - /repo/nextjs-docs/.next
-      - /repo/nextjs-docs/node_modules
+      - ../public-site:/repo/public-site
+      - /repo/public-site/.astro
+      - /repo/public-site/node_modules
     environment:
       NODE_ENV: development
-      HOSTNAME: 0.0.0.0
-      NEXT_PUBLIC_API_URL: http://localhost:81/api
     ports:
-      # 3457 is fixed by nextjs-docs/package.json (`next dev -p 3457`) and the nginx upstream
-      - "${NEXTJS_DOCS_PORT_OUTSIDE_ENV}:3457"
+      # 4321 is fixed by public-site/astro.config.mjs and the nginx upstream
+      - "${PUBLIC_SITE_PORT_OUTSIDE_ENV:-3002}:4321"
     healthcheck:
       test:
         [
           "CMD-SHELL",
-          "wget --no-verbose --tries=1 --spider --timeout=15 http://localhost:3457/ || exit 1",
+          "wget --no-verbose --tries=1 --spider --timeout=15 http://localhost:4321/healthz || exit 1",
         ]
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 30s
+      start_period: 60s
+      start_interval: 2s
     networks:
       - app-network
     deploy:
       resources:
         limits:
+          # The dev server needs ~150 MB; `astro check` (type check) up to ~700 MB
           memory: 1G
         reservations:
-          memory: 256M
+          memory: 128M
 
   # Nginx Reverse Proxy
   ml-nginx:
     container_name: ml-nginx
     image: nginxinc/nginx-unprivileged:1.25.5-alpine3.19
     restart: unless-stopped
+    logging: *logging
     volumes:
-      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      # Folder mount (see ml-postgres): edits show up at once, `nginx -s reload` is enough
+      - ./nginx:/etc/nginx/custom:ro
       - ../laravel-api/public:/var/www/laravel-api/public:ro
+    command: ["nginx", "-c", "/etc/nginx/custom/nginx.conf", "-g", "daemon off;"]
     ports:
       # Unprivileged nginx listens on 8080 (no TLS in dev; local TLS comes with P4-08)
       - "${NGINX_PORT_OUTSIDE_ENV}:8080"
@@ -281,7 +341,7 @@ services:
         condition: service_healthy
       ml-nextjs:
         condition: service_healthy
-      ml-nextjs-docs:
+      ml-public-site:
         condition: service_healthy
     healthcheck:
       test:
@@ -296,15 +356,16 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 10s
+      start_period: 30s
+      start_interval: 2s
     networks:
       - app-network
     deploy:
       resources:
         limits:
-          memory: 256M
+          memory: 128M
         reservations:
-          memory: 64M
+          memory: 32M
 
   # MinIO Object Storage (S3-compatible)
   ml-minio:
@@ -314,6 +375,7 @@ services:
       args:
         MINIO_IMAGE: ${MINIO_IMAGE:-pgsty/minio:RELEASE.2026-08-04T00-00-00Z}
     restart: unless-stopped
+    logging: *logging
     ports:
       - "${MINIO_PORT_OUTSIDE_ENV}:${MINIO_PORT_INSIDE_ENV}"
       - "${MINIO_CONSOLE_PORT_OUTSIDE_ENV}:${MINIO_CONSOLE_PORT_INSIDE_ENV}"
@@ -337,20 +399,23 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
+      # ml-php waits for the buckets, which wait for this: check often while starting
+      start_period: 60s
+      start_interval: 2s
     deploy:
       resources:
+        # No CPU cap: MinIO warns when it gets fewer CPUs than the machine has
         limits:
-          memory: 1G
-          cpus: "4"
+          memory: 512M
         reservations:
-          memory: 256M
-          cpus: "2"
+          memory: 128M
 
   # MinIO client - auto init buckets
   ml-minio-init:
     container_name: ml-minio-init
     image: ${MINIO_IMAGE:-pgsty/minio:RELEASE.2026-08-04T00-00-00Z}
     user: "1000:1000"
+    logging: *logging
     depends_on:
       ml-minio:
         condition: service_healthy

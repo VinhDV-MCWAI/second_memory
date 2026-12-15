@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace App\Models\Media;
 
 use App\Enums\UploadStatus;
-use App\Models\Ledger\Evidence;
+use App\Models\Content\Article;
+use App\Models\Content\ContentCategory;
 use App\Models\Master\AdminMst;
+use App\Models\Master\Department;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Carbon;
 
 /**
@@ -27,6 +27,10 @@ use Illuminate\Support\Carbon;
  * @property string|null $extension
  * @property string|null $mime_type
  * @property int|null $size
+ * @property int|null $width
+ * @property int|null $height
+ * @property int|null $duration seconds, for video and audio (MEDIA-11)
+ * @property array<string, mixed>|null $metadata MediaConst::META_* keys
  * @property string|null $minio_bucket
  * @property string|null $minio_object_key
  * @property string|null $minio_etag
@@ -37,8 +41,6 @@ use Illuminate\Support\Carbon;
  * @property int|null $updated_by
  * @property Carbon|null $updated_at
  * @property-read AdminMst|null $updater
- * @property-read Collection<int, Evidence> $evidence
- * @property-read Pivot|null $pivot set when loaded through Evidence::files() (`public_id`, LEDGER-01)
  */
 class MediaMgmt extends Model
 {
@@ -53,6 +55,10 @@ class MediaMgmt extends Model
         'extension',
         'mime_type',
         'size',
+        'width',
+        'height',
+        'duration',
+        'metadata',
         'minio_bucket',
         'minio_object_key',
         'minio_etag',
@@ -74,13 +80,33 @@ class MediaMgmt extends Model
     }
 
     /**
-     * Evidence this file is attached to (LEDGER-01).
+     * Departments a folder is given to (ADR-0017); none: the folder is open to every admin with Files rights.
      *
-     * @return BelongsToMany<Evidence, $this>
+     * @return BelongsToMany<Department, $this>
      */
-    public function evidence(): BelongsToMany
+    public function departments(): BelongsToMany
     {
-        return $this->belongsToMany(Evidence::class, 'evidence_media', 'media_id', 'evidence_id');
+        return $this->belongsToMany(Department::class, 'department_policy', 'media_id', 'department_id');
+    }
+
+    /**
+     * Categories that attach this file (ADR-0022).
+     *
+     * @return BelongsToMany<ContentCategory, $this>
+     */
+    public function attachedToCategories(): BelongsToMany
+    {
+        return $this->belongsToMany(ContentCategory::class, 'category_attachment', 'media_id', 'content_category_id');
+    }
+
+    /**
+     * Articles that embed this file with `![[file:id]]` (ADR-0022).
+     *
+     * @return BelongsToMany<Article, $this>
+     */
+    public function embeddedInArticles(): BelongsToMany
+    {
+        return $this->belongsToMany(Article::class, 'article_media', 'media_id', 'article_id');
     }
 
     /**
@@ -112,6 +138,10 @@ class MediaMgmt extends Model
             'id' => 'integer',
             'is_file' => 'boolean',
             'size' => 'integer',
+            'width' => 'integer',
+            'height' => 'integer',
+            'duration' => 'integer',
+            'metadata' => 'array',
             'upload_status' => UploadStatus::class,
             'is_delete' => 'boolean',
             'created_by' => 'integer',

@@ -71,6 +71,178 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/admin/admin-session/list': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Devices I am signed in on, most recently used first */
+    get: operations['admin-session.list'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/admin-session/delete': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Sign out other devices; returns how many sessions ended. The session in use ends with log out (422) */
+    post: operations['admin-session.delete'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/admin-session/delete-others': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Sign out every device except this one; returns how many sessions ended */
+    post: operations['admin-session.delete-others'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/article/list': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['article.list'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/article/store': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['article.store'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/article/update/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['article.update'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/article/delete': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['article.delete'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/article/move/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** One step up or down among its siblings (the same parent) */
+    put: operations['article.move'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/article/preview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Markdown rendered as the public page shows it: HTML with embedded articles and files (signed
+     *     links) and the table of contents. Nothing is saved
+     */
+    post: operations['article.preview'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/article/import': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Sync the complete list of published Obsidian notes into articles (idempotent; `dry_run` only counts)
+     * @description Called by the importer CLI with an API token that has the `article:import` ability, or by the owner's session.
+     */
+    post: operations['article.import'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/audit-log/list': {
     parameters: {
       query?: never;
@@ -122,6 +294,90 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/admin/content-category/list': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['content-category.list'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/content-category/store': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['content-category.store'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/content-category/update/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['content-category.update'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/content-category/delete': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['content-category.delete'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/content-category/move/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /**
+     * One step up or down among its siblings (`direction`), or a drop in the tree: under `parent_id`
+     *     (null for the top) at `position` among the new siblings, 0 first (ADR-0023)
+     */
+    put: operations['content-category.move'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/credential/login': {
     parameters: {
       query?: never;
@@ -131,7 +387,7 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Log in: starts the session. Call `GET /api/sanctum/csrf-cookie` first */
+    /** Log in: starts the session. Call `GET /api/sanctum/csrf-cookie` first. `remember` keeps this device signed in for 30 days */
     post: operations['credential.login'];
     delete?: never;
     options?: never;
@@ -197,7 +453,7 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Skill Ledger counts for the dashboard */
+    /** Category and article counts, total views, and the articles read and saved most (private ones too) for the dashboard */
     get: operations['dashboard.summary'];
     put?: never;
     post?: never;
@@ -207,14 +463,14 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/admin/evidence/list': {
+  '/admin/department/list': {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    get: operations['evidence.list'];
+    get: operations['department.list'];
     put?: never;
     post?: never;
     delete?: never;
@@ -223,7 +479,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/admin/evidence/store': {
+  '/admin/department/store': {
     parameters: {
       query?: never;
       header?: never;
@@ -232,15 +488,14 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    /** Create an evidence link for one or more skills */
-    post: operations['evidence.store'];
+    post: operations['department.store'];
     delete?: never;
     options?: never;
     head?: never;
     patch?: never;
     trace?: never;
   };
-  '/admin/evidence/update/{id}': {
+  '/admin/department/update/{id}': {
     parameters: {
       query?: never;
       header?: never;
@@ -248,8 +503,7 @@ export interface paths {
       cookie?: never;
     };
     get?: never;
-    /** Update an evidence link (imported rows: only type and is_public) */
-    put: operations['evidence.update'];
+    put: operations['department.update'];
     post?: never;
     delete?: never;
     options?: never;
@@ -257,7 +511,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/admin/evidence/delete': {
+  '/admin/department/delete': {
     parameters: {
       query?: never;
       header?: never;
@@ -266,41 +520,21 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    post: operations['evidence.delete'];
+    post: operations['department.delete'];
     delete?: never;
     options?: never;
     head?: never;
     patch?: never;
     trace?: never;
   };
-  '/admin/evidence/import': {
+  '/admin/end-user/list': {
     parameters: {
       query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    get?: never;
-    put?: never;
-    /**
-     * Sync the complete list of published Obsidian notes (idempotent; `dry_run` only counts)
-     * @description Called by the importer CLI with an API token that has the `evidence:import` ability, or by the owner's session.
-     */
-    post: operations['evidence.import'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/admin/learning-goal/list': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations['learning-goal.list'];
+    get: operations['end-user.list'];
     put?: never;
     post?: never;
     delete?: never;
@@ -309,7 +543,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/admin/learning-goal/store': {
+  '/admin/end-user/update/{id}': {
     parameters: {
       query?: never;
       header?: never;
@@ -317,25 +551,8 @@ export interface paths {
       cookie?: never;
     };
     get?: never;
-    put?: never;
-    /** Create an open goal; the target must be above the current level */
-    post: operations['learning-goal.store'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/admin/learning-goal/update/{id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    /** Update a goal (status open or dropped; achieved goals: date and note only) */
-    put: operations['learning-goal.update'];
+    /** Lock / unlock; a non-empty `password` replaces the end user's password */
+    put: operations['end-user.update'];
     post?: never;
     delete?: never;
     options?: never;
@@ -343,7 +560,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  '/admin/learning-goal/delete': {
+  '/admin/end-user/delete': {
     parameters: {
       query?: never;
       header?: never;
@@ -352,7 +569,158 @@ export interface paths {
     };
     get?: never;
     put?: never;
-    post: operations['learning-goal.delete'];
+    post: operations['end-user.delete'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/end-user/registration': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['end-user.registration'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/end-user/registration-update': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Open or close sign-up on the public site */
+    put: operations['end-user.registration-update'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/user/registration': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Whether visitors may create an account */
+    get: operations['user.endUser.registration'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/user/register': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Create an account and sign in */
+    post: operations['endUser.register'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/user/login': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Sign in */
+    post: operations['endUser.login'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/user/logout': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Sign out (also succeeds without a session). An admin signed in on the same browser stays signed in */
+    post: operations['endUser.logout'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/user/me': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The signed-in end user */
+    get: operations['endUser.me'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/user/password': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['endUser.password'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/user/delete-account': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Delete the account and everything it saved, then sign out */
+    post: operations['endUser.deleteAccount'];
     delete?: never;
     options?: never;
     head?: never;
@@ -472,6 +840,23 @@ export interface paths {
     put?: never;
     /** Delete files and folders (a folder with everything inside) */
     post: operations['media.delete'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/admin/media/access/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Give a folder to departments: only their members (and owners) may use it and everything inside; an empty list opens it */
+    put: operations['media.access'];
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -665,6 +1050,163 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/public/home': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The home page: public groups in the owner's order, each with its public categories, their article count and newest article */
+    get: operations['publicContent.home'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/public/categories': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Every public category in tree order (parents first, siblings in the owner's order), with its level, the number of public
+     *     articles in it and below it, its view count and favourites: the category tree of the reading page and the home page
+     */
+    get: operations['publicContent.categories'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/public/articles': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** A page of every public article in the order asked for (`sort`; `per_page` up to 100): the tabs of the home page */
+    get: operations['publicContent.articles'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/public/categories/{slug}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * One public group or category: description as safe HTML, evidence, its categories (a group), and a page of its public articles
+     *     (`sort`; `also`: only articles in that category too; `q`: words of the title; `per_page` up to 100). Private (or in a private
+     *     group) or missing → 404
+     */
+    get: operations['publicContent.category'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/public/articles/{slug}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * One public article: body as safe HTML, table of contents, categories, its book (tree, way up, previous / next) or related
+     *     articles; private (or under a private article) or missing → 404
+     */
+    get: operations['publicContent.article'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/public/search': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Search the shown articles (title, summary, body) and categories (name, description); accents and case ignored,
+     *     typo fallback (`match: fuzzy`) when nothing matches. Articles say whether the words are in the title / summary or only in
+     *     the body (`found_in`) and carry the passage of the body around them (`snippet`, safe HTML with `<mark>`); `sections` are
+     *     the headings of the found articles that hold every word, with their anchor
+     */
+    get: operations['publicContent.search'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/public/articles/{slug}/view': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Report that the public site showed an article: counted once per visitor (a hash the site makes from IP and browser,
+     *     never stored) per 30 minutes; `counted` is false for a repeat. Private or missing → 404
+     */
+    post: operations['publicContent.view'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/public/categories/{slug}/view': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Report that a reader stayed on a category page (the public site's rule): counted once per visitor per 30 minutes, like
+     *     articles. Private or missing → 404
+     */
+    post: operations['publicContent.viewCategory'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/public/files/{key}': {
     parameters: {
       query?: never;
@@ -673,44 +1215,10 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * Short-lived link to a file attached to public evidence of a public skill (`files[].key` of the skill); anything else → 404
+     * Short-lived link to a file attached to a public category or embedded in a public article (its `key`); anything else → 404
      * @description Images, PDF, video, audio and text open in the browser, other types download.
      */
     get: operations['publicFile.url'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/public/skills': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Public skills, by name */
-    get: operations['publicSkill.list'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/public/skills/{slug}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** One public skill with its level history dates and public evidence; private or missing → 404 */
-    get: operations['publicSkill.show'];
     put?: never;
     post?: never;
     delete?: never;
@@ -783,6 +1291,77 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/user/saved/list': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Newest first */
+    get: operations['saved.list'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/user/saved/store': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Save an article (`article`: its public `key`) or, as a favourite, a category (`category`: its slug). Saving twice is fine */
+    post: operations['saved.store'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/user/saved/delete': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Remove it from that list (also succeeds when it was not saved) */
+    post: operations['saved.delete'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/user/saved/position': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Keep the heading the reader reached in a read-later article (`anchor`: a `toc[].id` of it; empty = the top). Not in the
+     *     read-later list → 404
+     */
+    post: operations['saved.position'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/admin/search': {
     parameters: {
       query?: never;
@@ -790,173 +1369,14 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Search skills, goals and evidence (accents and case ignored; typo fallback when nothing matches) */
+    /**
+     * Search articles (title, summary, body), categories (name, description) and the names of files and folders; accents
+     *     and case ignored, typo fallback (`match: fuzzy`) when nothing matches. Private articles and categories are included.
+     *     `files` is empty for an admin without `media.list`, and never holds the trash or locked folders the admin may not use
+     */
     get: operations['search.query'];
     put?: never;
     post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/admin/skill/list': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations['skill.list'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/admin/skill/store': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Create a skill with its first level entry */
-    post: operations['skill.store'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/admin/skill/update/{id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    /** Update a skill (its level changes through skill-level/store) */
-    put: operations['skill.update'];
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/admin/skill/delete': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: operations['skill.delete'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/admin/skill-level/list': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations['skill-level.list'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/admin/skill-level/store': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    /** Record a level change; open goals reached by it become achieved */
-    post: operations['skill-level.store'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/admin/tag/list': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get: operations['tag.list'];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/admin/tag/store': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: operations['tag.store'];
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/admin/tag/update/{id}': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put: operations['tag.update'];
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  '/admin/tag/delete': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    get?: never;
-    put?: never;
-    post: operations['tag.delete'];
     delete?: never;
     options?: never;
     head?: never;
@@ -984,9 +1404,28 @@ export interface components {
         id: number;
         name: string;
       }[];
+      departments: {
+        id: number;
+        code: string;
+        name: string;
+      }[];
       avatar: string;
       is_delete: boolean;
-      updated_at: string;
+      updated_at: string | null;
+    };
+    /** AdminSessionResource */
+    AdminSessionResource: {
+      id: number;
+      ip_address: string | null;
+      /** @description Raw User-Agent header; the screen turns it into a browser and system name */
+      user_agent: string | null;
+      signed_in_at: string;
+      /** @description Refreshed at most every 5 minutes */
+      last_used_at: string;
+      /** @description Until when this device stays signed in (remember me); null when it is not remembered */
+      remembered_until: string | null;
+      /** @description The session making this request */
+      is_current: boolean;
     };
     /**
      * AdminStatus
@@ -1005,6 +1444,72 @@ export interface components {
               [key: string]: string[];
             };
       };
+    };
+    /** App.Http.Requests.User.LoginRequest */
+    'App.Http.Requests.User.LoginRequest': {
+      username: string;
+      password: string;
+    };
+    /** ArticleResource */
+    ArticleResource: {
+      id: number;
+      parent_id: number | null;
+      parent_title: string | null;
+      categories: {
+        id: number;
+        name: string;
+        slug: string;
+      }[];
+      title: string;
+      slug: string;
+      summary: string | null;
+      body: string;
+      /** @description Place among the sub-pages of its parent, 1 first; changed with `move` */
+      sort_order: number;
+      is_public: boolean;
+      children_count: number;
+      updated_at: string | null;
+    };
+    /**
+     * ArticleSort
+     * @description How a category page of the public site orders its articles, like the tabs of a forum (ADR-0022).
+     * @enum {string}
+     */
+    ArticleSort: 'newest' | 'updated' | 'most_read' | 'most_saved' | 'most_favorited';
+    /** AttachedFileResource */
+    AttachedFileResource: {
+      id: number;
+      is_file: boolean;
+      name: string;
+      path: string;
+      extension: string | null;
+      mime_type: string | null;
+      size: number | null;
+      /** @description Image width and height in pixels (MEDIA-10); null for other files or an unreadable image */
+      width: number | null;
+      height: number | null;
+      /** @description Video or audio length in seconds (MEDIA-11) */
+      duration: number | null;
+      thumbnail_url: string | null;
+      /** @description 0 uploading, 1 processing, 2 completed, 3 failed */
+      upload_status: number;
+      /** @description How the file can be shown without downloading it; null: download only, not available, or locked */
+      preview: string | null;
+      /** @description Departments a folder is given to (ADR-0017; Files listing only). Empty: open to every admin with Files rights */
+      department_ids?: number[];
+      /** @description Where the file shows (ADR-0022; Files listing only): categories attaching it, articles embedding it */
+      used_in?: {
+        /** @enum {string} */
+        kind: 'category' | 'article';
+        id: number;
+        title: string;
+      }[];
+      created_at: string | null;
+      updated_at: string | null;
+      /** @description false: deleted in the file manager (in the trash, or gone for good) */
+      available: boolean;
+      /** @description true: in a folder the signed-in admin may not use (ADR-0017); the name shows, the file does not open */
+      locked: boolean;
     };
     /**
      * AuditEvent
@@ -1048,6 +1553,12 @@ export interface components {
       message: string | null;
       updated_at: string;
     };
+    /** ChangePasswordRequest */
+    ChangePasswordRequest: {
+      current_password: string;
+      password: string;
+      password_confirmation: string;
+    };
     /**
      * CompleteMultipartUploadRequest
      * @description Every part with the ETag MinIO returned for it.
@@ -1057,6 +1568,34 @@ export interface components {
         part_number: number;
         etag: string;
       }[];
+    };
+    /** ContentCategoryResource */
+    ContentCategoryResource: {
+      id: number;
+      parent_id: number | null;
+      parent_name: string | null;
+      name: string;
+      slug: string;
+      /** @description Markdown */
+      description: string | null;
+      /** @description Place among its siblings, 1 first; changed with `move` */
+      sort_order: number;
+      is_public: boolean;
+      article_count: number;
+      /** @description Categories right inside this one */
+      children_count: number;
+      /** @description Level in the tree, 1 at the top (ContentConst::CATEGORY_DEPTH_MAX at most) */
+      depth: number;
+      /** @description Links or files shown as the category's evidence, in display order */
+      attachments: {
+        id: number;
+        title: string;
+        url: string | null;
+        media_id: number | null;
+        note: string | null;
+        file: components['schemas']['AttachedFileResource'] | null;
+      }[];
+      updated_at: string | null;
     };
     /**
      * CreateUploadRequest
@@ -1068,16 +1607,31 @@ export interface components {
       size: number;
       mime_type: string;
     };
+    /**
+     * DeleteAccountRequest
+     * @description Deleting the account asks for the password again (ADR-0020).
+     */
+    DeleteAccountRequest: {
+      password: string;
+    };
     /** DeleteAdminMstRequest */
     DeleteAdminMstRequest: {
       ids: number[];
     };
-    /** DeleteEvidenceRequest */
-    DeleteEvidenceRequest: {
+    /** DeleteArticleRequest */
+    DeleteArticleRequest: {
       ids: number[];
     };
-    /** DeleteLearningGoalRequest */
-    DeleteLearningGoalRequest: {
+    /** DeleteContentCategoryRequest */
+    DeleteContentCategoryRequest: {
+      ids: number[];
+    };
+    /** DeleteDepartmentRequest */
+    DeleteDepartmentRequest: {
+      ids: number[];
+    };
+    /** DeleteEndUserRequest */
+    DeleteEndUserRequest: {
       ids: number[];
     };
     /** DeleteMediaRequest */
@@ -1088,101 +1642,50 @@ export interface components {
     DeleteRoleRequest: {
       ids: number[];
     };
-    /** DeleteSkillRequest */
-    DeleteSkillRequest: {
-      ids: number[];
-    };
-    /** DeleteTagRequest */
-    DeleteTagRequest: {
-      ids: number[];
-    };
-    /** EvidenceFileResource */
-    EvidenceFileResource: {
+    /** DepartmentResource */
+    DepartmentResource: {
       id: number;
-      is_file: boolean;
+      code: string;
       name: string;
-      path: string;
-      extension: string | null;
-      mime_type: string | null;
-      size: number | null;
-      /** @description 0 uploading, 1 processing, 2 completed, 3 failed */
-      upload_status: number;
-      /** @description How the file can be shown without downloading it; null: download only, or not available */
-      preview: string | null;
-      /** @description Links to evidence: of the file, or of the files inside the folder (MEDIA-09; Files listing only) */
-      attached_count?: number;
-      /** @description Evidence this file is attached to (Files listing only) */
-      used_by?: {
-        id: number;
-        title: string;
-      }[];
-      created_at: string | null;
+      description: string | null;
+      is_active: boolean;
+      admin_count: number;
       updated_at: string | null;
-      /** @description false: deleted in the file manager (in the trash, or gone for good) */
-      available: boolean;
     };
-    /** EvidenceResource */
-    EvidenceResource: {
+    /** EndAdminSessionRequest */
+    EndAdminSessionRequest: {
+      ids: number[];
+    };
+    /** EndUserResource */
+    EndUserResource: {
       id: number;
-      type: components['schemas']['EvidenceType'];
-      title: string;
-      /** @description null: files only (LEDGER-02) */
-      url: string | null;
-      occurred_on: string;
-      summary: string | null;
-      is_public: boolean;
-      source: components['schemas']['EvidenceSource'];
-      unpublished_at: string | null;
-      skills?: {
-        id: number;
-        name: string;
-      }[];
-      tags?: components['schemas']['TagResource'][];
-      /** @description Attached files in display order (LEDGER-01) */
-      files?: components['schemas']['EvidenceFileResource'][];
+      username: string;
+      display_name: string;
+      is_active: boolean;
+      saved_count: number;
+      last_login_at: string | null;
       created_at: string | null;
-      updated_at: string | null;
     };
-    /**
-     * EvidenceSource
-     * @description Who owns an evidence row: typed in the admin, or synced from the Obsidian vault (RFC-002 §4.5).
-     * @enum {string}
-     */
-    EvidenceSource: 'manual' | 'obsidian';
-    /**
-     * EvidenceType
-     * @description What a piece of evidence links to (REQ-002 Q3).
-     * @enum {string}
-     */
-    EvidenceType: 'pr' | 'adr' | 'incident' | 'note' | 'other';
     /**
      * Gender
      * @enum {integer}
      */
     Gender: 1 | 2 | 3;
     /**
-     * GoalStatus
-     * @description Learning goal lifecycle (REQ-002 Q2): open goals become achieved when the skill reaches the target level.
-     * @enum {string}
+     * ImportArticleRequest
+     * @description The complete list of published Obsidian notes (ADR-0022, tools/ledger-importer). Categories are
+     *     names, never created; `parent` and the `[[links]]` of the body name other notes the way Obsidian
+     *     does (path or file name), and the service resolves them.
      */
-    GoalStatus: 'open' | 'achieved' | 'dropped';
-    /**
-     * ImportEvidenceRequest
-     * @description The complete list of published Obsidian notes (RFC-002 §4.5, ADR-0010 importer contract).
-     *     Skills and tags are names, not ids: unknown skills are reported, missing tags are created.
-     */
-    ImportEvidenceRequest: {
-      /** @description An empty list is valid: the vault has no published note left, so every imported row is hidden */
+    ImportArticleRequest: {
+      /** @description An empty list is valid: the vault has no published note left, so every imported article is hidden */
       notes: {
         external_key: string;
         title: string;
-        /** Format: uri */
-        url: string;
-        /** Format: date */
-        occurred_on: string;
         summary?: string | null;
-        tags?: string[];
-        skills?: string[];
+        body: string | null;
+        parent?: string | null;
+        categories?: string[];
       }[];
       dry_run?: boolean;
     };
@@ -1196,28 +1699,12 @@ export interface components {
      * @enum {integer}
      */
     IsDelete: 0 | 1;
-    /** LearningGoalResource */
-    LearningGoalResource: {
-      id: number;
-      skill: {
-        id: number;
-        name: string;
-        current_level: number;
-      };
-      target_level: components['schemas']['SkillLevel'];
-      /** @enum {string} */
-      target_level_label: 'Learning' | 'Can use with help' | 'Independent' | 'Can teach others';
-      target_date: string | null;
-      status: components['schemas']['GoalStatus'];
-      achieved_on: string | null;
-      note: string | null;
-      created_at: string | null;
-      updated_at: string | null;
-    };
     /** LoginRequest */
     LoginRequest: {
       user_name: string;
       password: string;
+      /** @description AUTH-05: keep this device signed in for CommonVal::REMEMBER_DAYS */
+      remember?: boolean;
     };
     /** MediaResource */
     MediaResource: {
@@ -1228,19 +1715,51 @@ export interface components {
       extension: string | null;
       mime_type: string | null;
       size: number | null;
+      /** @description Image width and height in pixels (MEDIA-10); null for other files or an unreadable image */
+      width: number | null;
+      height: number | null;
+      /** @description Video or audio length in seconds (MEDIA-11) */
+      duration: number | null;
+      /** @description Presigned JPEG of an image or a video frame, at most 320 px wide (MEDIA-11); null when there is none */
+      thumbnail_url: string | null;
       /** @description 0 uploading, 1 processing, 2 completed, 3 failed */
       upload_status: number;
       /** @description How the file can be shown without downloading it (`download-url/{id}?inline=1`); null: download only */
       preview: string | null;
-      /** @description Links to evidence: of the file, or of the files inside the folder (MEDIA-09; Files listing only) */
-      attached_count?: number;
-      /** @description Evidence this file is attached to (Files listing only) */
-      used_by?: {
+      /** @description Departments a folder is given to (ADR-0017; Files listing only). Empty: open to every admin with Files rights */
+      department_ids?: number[];
+      /** @description Where the file shows (ADR-0022; Files listing only): categories attaching it, articles embedding it */
+      used_in?: {
+        /** @enum {string} */
+        kind: 'category' | 'article';
         id: number;
         title: string;
       }[];
       created_at: string | null;
       updated_at: string | null;
+    };
+    /**
+     * MoveContentCategoryRequest
+     * @description A step up or down among the siblings (the ↑ ↓ buttons), or a drop in the tree (ADR-0023):
+     *     `parent_id` (null for the top) and `position` among its new siblings, 0 first.
+     */
+    MoveContentCategoryRequest: {
+      direction?: components['schemas']['MoveDirection'];
+      position?: number;
+      parent_id?: number | null;
+    };
+    /**
+     * MoveDirection
+     * @description One step up or down among siblings: the ↑ ↓ buttons that replace typed order numbers (ADR-0022).
+     * @enum {string}
+     */
+    MoveDirection: 'up' | 'down';
+    /**
+     * MoveRequest
+     * @description One step up or down among the row's siblings (ADR-0022).
+     */
+    MoveRequest: {
+      direction: components['schemas']['MoveDirection'];
     };
     /** PaginationLinks */
     PaginationLinks: {
@@ -1269,45 +1788,162 @@ export interface components {
     PartUrlsRequest: {
       part_numbers: number[];
     };
-    /** PublicSkillDetailResource */
-    PublicSkillDetailResource: {
-      name: string;
+    /**
+     * PreviewArticleRequest
+     * @description Markdown to show as the public page would (ADR-0022); nothing is saved.
+     */
+    PreviewArticleRequest: {
+      body: string | null;
+    };
+    /** PublicArticleCardResource */
+    PublicArticleCardResource: {
+      title: string;
       slug: string;
-      category: string;
-      current_level: number;
-      /** @enum {string} */
-      current_level_label: 'Learning' | 'Can use with help' | 'Independent' | 'Can teach others';
-      tags: string[];
-      description: string | null;
-      history: {
+      summary: string | null;
+      view_count: number;
+      /** @description End users who keep it in either list */
+      save_count: number;
+      /** @description End users who keep it in their favourites */
+      favorite_count: number;
+      created_at: string;
+      updated_at: string;
+    };
+    /** PublicArticleListResource */
+    PublicArticleListResource: {
+      articles: components['schemas']['PublicArticleCardResource'][];
+      page: number;
+      last_page: number;
+      total: number;
+    };
+    /** PublicArticleResource */
+    PublicArticleResource: {
+      title: string;
+      slug: string;
+      key: string;
+      summary: string | null;
+      /** @description Embedded articles and files are in it; headings carry ids */
+      body_html: string;
+      /** @description Headings of level 2 and 3, for "On this page" */
+      toc: {
         level: number;
-        /** @enum {string} */
-        level_label: 'Learning' | 'Can use with help' | 'Independent' | 'Can teach others';
-        changed_on: string;
+        id: string;
+        text: string;
       }[];
-      evidence: {
-        type: components['schemas']['EvidenceType'];
+      view_count: number;
+      /** @description End users who keep it in their favourites */
+      favorite_count: number;
+      created_at: string;
+      updated_at: string;
+      categories: {
+        name: string;
+        slug: string;
+      }[];
+      /** @description The book this page is in, from its top: `{title, slug, children}` nested; null outside a book */
+      book: {
         title: string;
-        url: string | null;
-        occurred_on: string;
-        summary: string | null;
-        files: {
-          key: string;
-          name: string;
-          size: number | null;
-          mime_type: string | null;
+        slug: string;
+        children: {
+          title: string;
+          slug: string;
+          children: unknown[];
         }[];
+      } | null;
+      ancestors: {
+        title: string;
+        slug: string;
+      }[];
+      previous: {
+        title: string;
+        slug: string;
+      } | null;
+      next: {
+        title: string;
+        slug: string;
+      } | null;
+      related: {
+        title: string;
+        slug: string;
       }[];
     };
-    /** PublicSkillResource */
-    PublicSkillResource: {
+    /** PublicAttachmentResource */
+    PublicAttachmentResource: {
+      title: string;
+      url: string | null;
+      note: string | null;
+      file: {
+        key: string;
+        name: string;
+        size: number | null;
+        mime_type: string | null;
+        thumbnail_url: string | null;
+      } | null;
+    };
+    /** PublicCategoryDetailResource */
+    PublicCategoryDetailResource: {
       name: string;
       slug: string;
-      category: string;
-      current_level: number;
-      /** @enum {string} */
-      current_level_label: 'Learning' | 'Can use with help' | 'Independent' | 'Can teach others';
-      tags: string[];
+      /** @description The categories above this one, from the top down to its parent; empty at the top */
+      ancestors: {
+        name: string;
+        slug: string;
+      }[];
+      view_count: number;
+      /** @description End users who keep it as a favourite */
+      favorite_count: number;
+      description_html: string;
+      attachments: components['schemas']['PublicAttachmentResource'][];
+      categories: {
+        name: string;
+        slug: string;
+        article_count: number;
+      }[];
+      articles: components['schemas']['PublicArticleCardResource'][];
+      page: number;
+      last_page: number;
+      total: number;
+    };
+    /** PublicGroupResource */
+    PublicGroupResource: {
+      name: string;
+      slug: string;
+      categories: {
+        name: string;
+        slug: string;
+        article_count: number;
+        latest: {
+          title: string;
+          slug: string;
+          created_at: string;
+        } | null;
+      }[];
+    };
+    /**
+     * PublicViewRequest
+     * @description A view of an article reported by the public site's server (ADR-0022).
+     */
+    PublicViewRequest: {
+      /** @description sha256 (hex) of the visitor's IP and browser, made by the public site; only kept as a cache key for 30 minutes */
+      visitor: string;
+    };
+    /**
+     * ReadingPositionRequest
+     * @description The heading a reader reached in a read-later article (ADR-0024); no anchor = the top.
+     */
+    ReadingPositionRequest: {
+      /**
+       * Format: uuid
+       * @description Public key of the article
+       */
+      article: string;
+      /** @description Id of the heading (`toc[].id` of the article) */
+      anchor?: string | null;
+    };
+    /** RegisterRequest */
+    RegisterRequest: {
+      username: string;
+      display_name: string;
+      password: string;
+      password_confirmation: string;
     };
     /** RoleResource */
     RoleResource: {
@@ -1318,45 +1954,58 @@ export interface components {
       permissions: string[];
       admin_count: number;
     };
+    /** SavedItemResource */
+    SavedItemResource: {
+      kind: string;
+      type: string;
+      key: string;
+      title: string;
+      /** @description Page of the article; null for a category */
+      article_slug: string | null;
+      /** @description Page of the category; null for an article */
+      category_slug: string | null;
+      /** @description Id of the heading reached in a read-later article; null = from the top */
+      anchor: string | null;
+      read_at: string | null;
+      saved_at: string;
+    };
+    /**
+     * SavedKind
+     * @description Lists an end user keeps on the public site (ADR-0020).
+     * @enum {string}
+     */
+    SavedKind: 'favorite' | 'read_later';
+    /**
+     * SavedRequest
+     * @description Which list, and either an article (by public key) or a category (by slug; favourites only)
+     *     (ADR-0020, ADR-0022, ADR-0024).
+     */
+    SavedRequest: {
+      kind: components['schemas']['SavedKind'];
+      /**
+       * Format: uuid
+       * @description Public key of an article
+       */
+      article?: string | null;
+      /** @description Slug of a category: favourites only */
+      category?: string | null;
+    };
+    /**
+     * SearchFoundIn
+     * @description Where the public search found an article (ADR-0024): the site tags the result with it.
+     *     | |
+     *     |---|
+     *     | `title` <br/> Title or summary |
+     *     | `content` <br/> Only the body |
+     * @enum {string}
+     */
+    SearchFoundIn: 'title' | 'content';
     /**
      * SearchMatch
      * @description Which search mode answered (ADR-0009): the UI shows "did you mean" wording for fuzzy results.
      * @enum {string}
      */
     SearchMatch: 'exact' | 'fuzzy';
-    /**
-     * SkillLevel
-     * @description The fixed four-step skill scale (REQ-002 Q1).
-     * @enum {integer}
-     */
-    SkillLevel: 1 | 2 | 3 | 4;
-    /** SkillLevelResource */
-    SkillLevelResource: {
-      id: number;
-      skill_id: number;
-      level: number;
-      /** @enum {string} */
-      level_label: 'Learning' | 'Can use with help' | 'Independent' | 'Can teach others';
-      reason: string | null;
-      changed_on: string;
-      recorded_by_user_name: string | null;
-      created_at: string;
-    };
-    /** SkillResource */
-    SkillResource: {
-      id: number;
-      name: string;
-      slug: string;
-      category: string;
-      description: string | null;
-      is_public: boolean;
-      current_level: number;
-      /** @enum {string} */
-      current_level_label: 'Learning' | 'Can use with help' | 'Independent' | 'Can teach others';
-      tags?: components['schemas']['TagResource'][];
-      created_at: string | null;
-      updated_at: string | null;
-    };
     /**
      * StartMultipartUploadRequest
      * @description Multipart upload of a large file (ADR-0014): same fields as a small upload, up to MAX_FILE_BYTES.
@@ -1387,83 +2036,58 @@ export interface components {
       status: components['schemas']['AdminStatus'];
       is_active: components['schemas']['IsActive'];
       role_ids?: number[];
+      department_ids?: number[];
       avatar?: string | null;
       is_delete: components['schemas']['IsDelete'];
     };
     /**
-     * StoreEvidenceRequest
-     * @description Evidence is a link (ADR-0007) and/or files of the file manager (LEDGER-01, `media_ids` in display
-     *     order). EvidenceService checks the files are uploaded and that a link or a file is left (LEDGER-02). `source`, `external_key` and
-     *     `unpublished_at` belong to the importer (RFC-002 §4.5) and are not accepted here.
+     * StoreArticleRequest
+     * @description The body is Markdown (ADR-0021). An article belongs to any number of categories and may sit
+     *     under a parent article (ADR-0022).
      */
-    StoreEvidenceRequest: {
-      type: components['schemas']['EvidenceType'];
+    StoreArticleRequest: {
+      parent_id?: number | null;
+      category_ids?: number[];
       title: string;
-      /**
-       * Format: uri
-       * @description http(s) only: blocks javascript: and data: links on the public page (REQ-002 US-2)
-       */
-      url?: string | null;
-      /** Format: date */
-      occurred_on: string;
       summary?: string | null;
+      body: string;
       is_public?: boolean;
-      skill_ids: number[];
-      tag_ids?: number[];
-      media_ids?: number[];
+    };
+    /**
+     * StoreContentCategoryRequest
+     * @description A group (no parent) or a category inside one (ADR-0022). `attachments` replaces the list, in
+     *     display order; an item with an `id` keeps that attachment (and its public key).
+     */
+    StoreContentCategoryRequest: {
+      parent_id?: number | null;
+      name: string;
+      description?: string | null;
+      is_public?: boolean;
+      attachments?: {
+        id?: number | null;
+        title: string;
+        /** Format: uri */
+        url?: string | null;
+        media_id?: number | null;
+        note?: string | null;
+      }[];
+    };
+    /** StoreDepartmentRequest */
+    StoreDepartmentRequest: {
+      code: string;
+      name: string;
+      description?: string | null;
+      is_active: components['schemas']['IsActive'];
     };
     /** StoreFolderRequest */
     StoreFolderRequest: {
       folder?: string | null;
       name: string;
     };
-    /**
-     * StoreLearningGoalRequest
-     * @description A new goal is always open; the target must be above the skill's current level (LearningGoalService).
-     */
-    StoreLearningGoalRequest: {
-      skill_id: number;
-      target_level: components['schemas']['SkillLevel'];
-      /** Format: date */
-      target_date?: string | null;
-      note?: string | null;
-    };
     /** StoreRoleRequest */
     StoreRoleRequest: {
       name: string;
       permissions?: string[];
-    };
-    /** StoreSkillLevelRequest */
-    StoreSkillLevelRequest: {
-      skill_id: number;
-      level: components['schemas']['SkillLevel'];
-      /** Format: date */
-      changed_on?: string;
-      reason?: string | null;
-    };
-    /**
-     * StoreSkillRequest
-     * @description A skill is created together with its first level entry (RFC-002 §4.2).
-     */
-    StoreSkillRequest: {
-      name: string;
-      category: string;
-      description?: string | null;
-      is_public?: boolean;
-      tag_ids?: number[];
-      level: components['schemas']['SkillLevel'];
-      /** Format: date */
-      changed_on?: string;
-      reason?: string | null;
-    };
-    /** StoreTagRequest */
-    StoreTagRequest: {
-      name: string;
-    };
-    /** TagResource */
-    TagResource: {
-      id: number;
-      name: string;
     };
     /** TestBackgroundTaskRequest */
     TestBackgroundTaskRequest: {
@@ -1478,6 +2102,8 @@ export interface components {
       path: string;
       size: number | null;
       mime_type: string | null;
+      /** @description Presigned JPEG, at most 320 px wide (MEDIA-12); null when there is none */
+      thumbnail_url: string | null;
       deleted_at: string | null;
       deleted_by: string | null;
       /** @description When MinIO drops it for good */
@@ -1499,45 +2125,61 @@ export interface components {
       status: components['schemas']['AdminStatus'];
       is_active: components['schemas']['IsActive'];
       role_ids?: number[];
+      department_ids?: number[];
       avatar?: string | null;
       is_delete?: components['schemas']['IsDelete'] | null;
     };
     /**
-     * UpdateEvidenceRequest
-     * @description Same fields as store, each optional. Imported rows accept only `type` and `is_public`
-     *     (EvidenceService::update).
+     * UpdateArticleRequest
+     * @description Same fields as on create; without `category_ids` the categories stay as they are.
      */
-    UpdateEvidenceRequest: {
-      type?: components['schemas']['EvidenceType'];
-      title?: string;
-      /**
-       * Format: uri
-       * @description http(s) only: blocks javascript: and data: links on the public page (REQ-002 US-2)
-       */
-      url?: string | null;
-      /** Format: date */
-      occurred_on?: string;
+    UpdateArticleRequest: {
+      parent_id?: number | null;
+      category_ids?: number[];
+      title: string;
       summary?: string | null;
+      body: string;
       is_public?: boolean;
-      skill_ids?: number[];
-      tag_ids?: number[];
-      media_ids?: number[];
     };
     /**
-     * UpdateLearningGoalRequest
-     * @description The skill of a goal is fixed. `achieved` is set only by a level change (REQ-002 US-6),
-     *     so the status can be switched between open and dropped only.
+     * UpdateContentCategoryRequest
+     * @description Same fields as on create; without `attachments` the attachments stay as they are.
      */
-    UpdateLearningGoalRequest: {
-      target_level?: components['schemas']['SkillLevel'];
-      /** Format: date */
-      target_date?: string | null;
-      /**
-       * @description Learning goal lifecycle (REQ-002 Q2): open goals become achieved when the skill reaches the target level.
-       * @enum {string}
-       */
-      status?: 'open' | 'dropped';
-      note?: string | null;
+    UpdateContentCategoryRequest: {
+      parent_id?: number | null;
+      name: string;
+      description?: string | null;
+      is_public?: boolean;
+      attachments?: {
+        id?: number | null;
+        title: string;
+        /** Format: uri */
+        url?: string | null;
+        media_id?: number | null;
+        note?: string | null;
+      }[];
+    };
+    /**
+     * UpdateDepartmentRequest
+     * @description Same fields as a new department; the code stays unique apart from this row.
+     */
+    UpdateDepartmentRequest: {
+      code: string;
+      name: string;
+      description?: string | null;
+      is_active: components['schemas']['IsActive'];
+    };
+    /**
+     * UpdateEndUserRequest
+     * @description Lock / unlock an end user, and optionally set a new password (there is no "forgot password" e-mail).
+     */
+    UpdateEndUserRequest: {
+      is_active: components['schemas']['IsActive'];
+      password?: string | null;
+    };
+    /** UpdateMediaAccessRequest */
+    UpdateMediaAccessRequest: {
+      department_ids: number[];
     };
     /**
      * UpdateMediaRequest
@@ -1547,26 +2189,14 @@ export interface components {
       folder?: string | null;
       name?: string | null;
     };
+    /** UpdateRegistrationRequest */
+    UpdateRegistrationRequest: {
+      open: boolean;
+    };
     /** UpdateRoleRequest */
     UpdateRoleRequest: {
       name: string;
       permissions?: string[];
-    };
-    /**
-     * UpdateSkillRequest
-     * @description No level field: levels change only through skill-level/store, so the history stays complete.
-     *     The slug is not editable either; public URLs stay stable across renames.
-     */
-    UpdateSkillRequest: {
-      name?: string;
-      category?: string;
-      description?: string | null;
-      is_public?: boolean;
-      tag_ids?: number[];
-    };
-    /** UpdateTagRequest */
-    UpdateTagRequest: {
-      name: string;
     };
   };
   responses: {
@@ -1590,6 +2220,15 @@ export interface components {
     };
     /** @description Not found */
     NotFoundHttpException: {
+      headers: {
+        [name: string]: unknown;
+      };
+      content: {
+        'application/json': components['schemas']['ApiError'];
+      };
+    };
+    /** @description Not found */
+    ModelNotFoundException: {
       headers: {
         [name: string]: unknown;
       };
@@ -1624,6 +2263,7 @@ export interface operations {
         status?: components['schemas']['StatusEnum'] | null;
         is_active?: components['schemas']['IsActive'] | null;
         role_id?: number | null;
+        department_id?: number | null;
         avatar?: string | null;
         is_delete?: components['schemas']['IsDelete'] | null;
         from_date?: string | null;
@@ -1802,6 +2442,469 @@ export interface operations {
       422: components['responses']['ValidationException'];
     };
   };
+  'admin-session.list': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Array of `AdminSessionResource` */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: {
+              data: components['schemas']['AdminSessionResource'][];
+            };
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  'admin-session.delete': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['EndAdminSessionRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: number;
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      422: components['responses']['ValidationException'];
+    };
+  };
+  'admin-session.delete-others': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: number;
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  'article.list': {
+    parameters: {
+      query?: {
+        id?: number | null;
+        page?: number | null;
+        per_page?: number | null;
+        sort_by?: string | null;
+        sort_order?: string | null;
+        title?: string | null;
+        category_id?: number | null;
+        'category_ids[]'?: number[];
+        /** @description Sub-pages of this article */
+        parent_id?: number | null;
+        /** @description Only articles without a parent */
+        root?: boolean | null;
+        is_public?: boolean | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Array of `ArticleResource` */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: {
+              data: components['schemas']['ArticleResource'][];
+              links: components['schemas']['PaginationLinks'];
+              meta: components['schemas']['PaginationMeta'];
+            };
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      422: components['responses']['ValidationException'];
+    };
+  };
+  'article.store': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['StoreArticleRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: number;
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      422: components['responses']['ValidationException'];
+    };
+  };
+  'article.update': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateArticleRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: number;
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      422: components['responses']['ValidationException'];
+    };
+  };
+  'article.delete': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DeleteArticleRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: null;
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      422: components['responses']['ValidationException'];
+    };
+  };
+  'article.move': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['MoveRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: null;
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      422: components['responses']['ValidationException'];
+    };
+  };
+  'article.preview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PreviewArticleRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: {
+              html: string;
+              toc: {
+                level: number;
+                id: string;
+                text: string;
+              }[];
+            };
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      422: components['responses']['ValidationException'];
+    };
+  };
+  'article.import': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ImportArticleRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: {
+              created: number;
+              updated: number;
+              unchanged: number;
+              hidden: number;
+              unknown_categories: string[];
+              unknown_links: string[];
+            };
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      422: components['responses']['ValidationException'];
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
   'audit-log.list': {
     parameters: {
       query?: {
@@ -1942,6 +3045,245 @@ export interface operations {
       404: components['responses']['NotFoundHttpException'];
     };
   };
+  'content-category.list': {
+    parameters: {
+      query?: {
+        id?: number | null;
+        page?: number | null;
+        per_page?: number | null;
+        sort_by?: string | null;
+        sort_order?: string | null;
+        name?: string | null;
+        parent_id?: number | null;
+        /** @description Only groups (categories without a parent) */
+        root?: boolean | null;
+        is_public?: boolean | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Array of `ContentCategoryResource` */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: {
+              data: components['schemas']['ContentCategoryResource'][];
+              links: components['schemas']['PaginationLinks'];
+              meta: components['schemas']['PaginationMeta'];
+            };
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      422: components['responses']['ValidationException'];
+    };
+  };
+  'content-category.store': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['StoreContentCategoryRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: number;
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      422: components['responses']['ValidationException'];
+    };
+  };
+  'content-category.update': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateContentCategoryRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: number;
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      422: components['responses']['ValidationException'];
+    };
+  };
+  'content-category.delete': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DeleteContentCategoryRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: null;
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      422: components['responses']['ValidationException'];
+    };
+  };
+  'content-category.move': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: {
+      content: {
+        'application/json': components['schemas']['MoveContentCategoryRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: null;
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      422: components['responses']['ValidationException'];
+    };
+  };
   'credential.login': {
     parameters: {
       query?: never;
@@ -1977,9 +3319,14 @@ export interface operations {
                 id: number;
                 name: string;
               }[];
+              departments: {
+                id: number;
+                code: string;
+                name: string;
+              }[];
               avatar: string;
               is_delete: boolean;
-              updated_at: string;
+              updated_at: string | null;
               permissions: string[];
             };
             error: {
@@ -2060,9 +3407,14 @@ export interface operations {
                 id: number;
                 name: string;
               }[];
+              departments: {
+                id: number;
+                code: string;
+                name: string;
+              }[];
               avatar: string;
               is_delete: boolean;
-              updated_at: string;
+              updated_at: string | null;
               permissions: string[];
             };
             error: {
@@ -2125,14 +3477,22 @@ export interface operations {
         content: {
           'application/json': {
             data: {
-              skills: number;
-              public_skills: number;
-              evidence: number;
-              public_evidence: number;
-              open_goals: number;
-              levels: {
-                level: number;
-                level_label: string;
+              categories: number;
+              articles: number;
+              public_articles: number;
+              views: number;
+              most_read: {
+                id: number;
+                title: string;
+                slug: string;
+                is_public: boolean;
+                count: number;
+              }[];
+              most_saved: {
+                id: number;
+                title: string;
+                slug: string;
+                is_public: boolean;
                 count: number;
               }[];
             };
@@ -2156,7 +3516,7 @@ export interface operations {
       };
     };
   };
-  'evidence.list': {
+  'department.list': {
     parameters: {
       query?: {
         id?: number | null;
@@ -2164,12 +3524,9 @@ export interface operations {
         per_page?: number | null;
         sort_by?: string | null;
         sort_order?: string | null;
-        title?: string | null;
-        type?: components['schemas']['EvidenceType'] | null;
-        source?: components['schemas']['EvidenceSource'] | null;
-        is_public?: boolean | null;
-        skill_id?: number | null;
-        tag_id?: number | null;
+        code?: string | null;
+        name?: string | null;
+        is_active?: components['schemas']['IsActive'] | null;
       };
       header?: never;
       path?: never;
@@ -2177,7 +3534,7 @@ export interface operations {
     };
     requestBody?: never;
     responses: {
-      /** @description Array of `EvidenceResource` */
+      /** @description Array of `DepartmentResource` */
       200: {
         headers: {
           [name: string]: unknown;
@@ -2185,7 +3542,7 @@ export interface operations {
         content: {
           'application/json': {
             data: {
-              data: components['schemas']['EvidenceResource'][];
+              data: components['schemas']['DepartmentResource'][];
               links: components['schemas']['PaginationLinks'];
               meta: components['schemas']['PaginationMeta'];
             };
@@ -2210,7 +3567,7 @@ export interface operations {
       422: components['responses']['ValidationException'];
     };
   };
-  'evidence.store': {
+  'department.store': {
     parameters: {
       query?: never;
       header?: never;
@@ -2219,7 +3576,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        'application/json': components['schemas']['StoreEvidenceRequest'];
+        'application/json': components['schemas']['StoreDepartmentRequest'];
       };
     };
     responses: {
@@ -2251,7 +3608,7 @@ export interface operations {
       422: components['responses']['ValidationException'];
     };
   };
-  'evidence.update': {
+  'department.update': {
     parameters: {
       query?: never;
       header?: never;
@@ -2260,9 +3617,9 @@ export interface operations {
       };
       cookie?: never;
     };
-    requestBody?: {
+    requestBody: {
       content: {
-        'application/json': components['schemas']['UpdateEvidenceRequest'];
+        'application/json': components['schemas']['UpdateDepartmentRequest'];
       };
     };
     responses: {
@@ -2303,7 +3660,7 @@ export interface operations {
       422: components['responses']['ValidationException'];
     };
   };
-  'evidence.delete': {
+  'department.delete': {
     parameters: {
       query?: never;
       header?: never;
@@ -2312,7 +3669,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        'application/json': components['schemas']['DeleteEvidenceRequest'];
+        'application/json': components['schemas']['DeleteDepartmentRequest'];
       };
     };
     responses: {
@@ -2344,19 +3701,25 @@ export interface operations {
       422: components['responses']['ValidationException'];
     };
   };
-  'evidence.import': {
+  'end-user.list': {
     parameters: {
-      query?: never;
+      query?: {
+        id?: number | null;
+        page?: number | null;
+        per_page?: number | null;
+        sort_by?: string | null;
+        sort_order?: string | null;
+        username?: string | null;
+        display_name?: string | null;
+        is_active?: components['schemas']['IsActive'] | null;
+      };
       header?: never;
       path?: never;
       cookie?: never;
     };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['ImportEvidenceRequest'];
-      };
-    };
+    requestBody?: never;
     responses: {
+      /** @description Array of `EndUserResource` */
       200: {
         headers: {
           [name: string]: unknown;
@@ -2364,11 +3727,9 @@ export interface operations {
         content: {
           'application/json': {
             data: {
-              created: number;
-              updated: number;
-              unchanged: number;
-              hidden: number;
-              unknown_skills: string[];
+              data: components['schemas']['EndUserResource'][];
+              links: components['schemas']['PaginationLinks'];
+              meta: components['schemas']['PaginationMeta'];
             };
             error: {
               status: boolean;
@@ -2380,6 +3741,259 @@ export interface operations {
       };
       401: components['responses']['AuthenticationException'];
       /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      422: components['responses']['ValidationException'];
+    };
+  };
+  'end-user.update': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateEndUserRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: number;
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      422: components['responses']['ValidationException'];
+    };
+  };
+  'end-user.delete': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DeleteEndUserRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: null;
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      422: components['responses']['ValidationException'];
+    };
+  };
+  'end-user.registration': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: {
+              open: boolean;
+            };
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  'end-user.registration-update': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateRegistrationRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: null;
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      422: components['responses']['ValidationException'];
+    };
+  };
+  'user.endUser.registration': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: {
+              open: boolean;
+            };
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  'endUser.register': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RegisterRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: {
+              username: string;
+              display_name: string;
+            };
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      /** @description Access denied */
       403: {
         headers: {
           [name: string]: unknown;
@@ -2400,24 +4014,19 @@ export interface operations {
       };
     };
   };
-  'learning-goal.list': {
+  'endUser.login': {
     parameters: {
-      query?: {
-        id?: number | null;
-        page?: number | null;
-        per_page?: number | null;
-        sort_by?: string | null;
-        sort_order?: string | null;
-        skill_id?: number | null;
-        status?: components['schemas']['GoalStatus'] | null;
-      };
+      query?: never;
       header?: never;
       path?: never;
       cookie?: never;
     };
-    requestBody?: never;
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['App.Http.Requests.User.LoginRequest'];
+      };
+    };
     responses: {
-      /** @description Array of `LearningGoalResource` */
       200: {
         headers: {
           [name: string]: unknown;
@@ -2425,9 +4034,8 @@ export interface operations {
         content: {
           'application/json': {
             data: {
-              data: components['schemas']['LearningGoalResource'][];
-              links: components['schemas']['PaginationLinks'];
-              meta: components['schemas']['PaginationMeta'];
+              username: string;
+              display_name: string;
             };
             error: {
               status: boolean;
@@ -2438,8 +4046,9 @@ export interface operations {
         };
       };
       401: components['responses']['AuthenticationException'];
-      /** @description Forbidden */
-      403: {
+      422: components['responses']['ValidationException'];
+      /** @description Too many requests */
+      429: {
         headers: {
           [name: string]: unknown;
         };
@@ -2447,10 +4056,83 @@ export interface operations {
           'application/json': components['schemas']['ApiError'];
         };
       };
-      422: components['responses']['ValidationException'];
     };
   };
-  'learning-goal.store': {
+  'endUser.logout': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: null;
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  'endUser.me': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: {
+              username: string;
+              display_name: string;
+            };
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  'endUser.password': {
     parameters: {
       query?: never;
       header?: never;
@@ -2459,100 +4141,7 @@ export interface operations {
     };
     requestBody: {
       content: {
-        'application/json': components['schemas']['StoreLearningGoalRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: number;
-            error: {
-              status: boolean;
-              code: number;
-              messages: null;
-            };
-          };
-        };
-      };
-      401: components['responses']['AuthenticationException'];
-      /** @description Forbidden */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiError'];
-        };
-      };
-      422: components['responses']['ValidationException'];
-    };
-  };
-  'learning-goal.update': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: {
-      content: {
-        'application/json': components['schemas']['UpdateLearningGoalRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: number;
-            error: {
-              status: boolean;
-              code: number;
-              messages: null;
-            };
-          };
-        };
-      };
-      401: components['responses']['AuthenticationException'];
-      /** @description Forbidden */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiError'];
-        };
-      };
-      /** @description Not Found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiError'];
-        };
-      };
-      422: components['responses']['ValidationException'];
-    };
-  };
-  'learning-goal.delete': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['DeleteLearningGoalRequest'];
+        'application/json': components['schemas']['ChangePasswordRequest'];
       };
     };
     responses: {
@@ -2572,8 +4161,9 @@ export interface operations {
         };
       };
       401: components['responses']['AuthenticationException'];
-      /** @description Forbidden */
-      403: {
+      422: components['responses']['ValidationException'];
+      /** @description Too Many Requests */
+      429: {
         headers: {
           [name: string]: unknown;
         };
@@ -2581,7 +4171,47 @@ export interface operations {
           'application/json': components['schemas']['ApiError'];
         };
       };
+    };
+  };
+  'endUser.deleteAccount': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DeleteAccountRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: null;
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
       422: components['responses']['ValidationException'];
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
     };
   };
   'media.list': {
@@ -2912,6 +4542,58 @@ export interface operations {
       401: components['responses']['AuthenticationException'];
       /** @description Forbidden */
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      422: components['responses']['ValidationException'];
+    };
+  };
+  'media.access': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateMediaAccessRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: number;
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      /** @description Not Found */
+      404: {
         headers: {
           [name: string]: unknown;
         };
@@ -3447,13 +5129,49 @@ export interface operations {
       };
     };
   };
-  'publicFile.url': {
+  'publicContent.home': {
     parameters: {
       query?: never;
       header?: never;
-      path: {
-        key: string;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Array of `PublicGroupResource` */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: {
+              data: components['schemas']['PublicGroupResource'][];
+            };
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
       };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  'publicContent.categories': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
       cookie?: never;
     };
     requestBody?: never;
@@ -3465,8 +5183,154 @@ export interface operations {
         content: {
           'application/json': {
             data: {
-              url: string;
-              expires_at: string;
+              name: string;
+              slug: string;
+              parent_slug: string | null;
+              depth: number;
+              article_count: number;
+              view_count: number;
+              favorite_count: number;
+            }[];
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  'publicContent.articles': {
+    parameters: {
+      query?: {
+        sort?: components['schemas']['ArticleSort'] | null;
+        page?: number | null;
+        per_page?: number | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description `PublicArticleListResource` */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: {
+              data: components['schemas']['PublicArticleListResource'];
+            };
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
+      };
+      422: components['responses']['ValidationException'];
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  'publicContent.category': {
+    parameters: {
+      query?: {
+        sort?: components['schemas']['ArticleSort'] | null;
+        /** @description Slug of another category: only articles in both */
+        also?: string | null;
+        /** @description Words of the title */
+        q?: string | null;
+        page?: number | null;
+        per_page?: number | null;
+      };
+      header?: never;
+      path: {
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description `PublicCategoryDetailResource` */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: {
+              data: components['schemas']['PublicCategoryDetailResource'];
+            };
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+      422: components['responses']['ValidationException'];
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  'publicContent.article': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description `PublicArticleResource` */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: {
+              data: components['schemas']['PublicArticleResource'];
             };
             error: {
               status: boolean;
@@ -3496,16 +5360,17 @@ export interface operations {
       };
     };
   };
-  'publicSkill.list': {
+  'publicContent.search': {
     parameters: {
-      query?: never;
+      query: {
+        q: string;
+      };
       header?: never;
       path?: never;
       cookie?: never;
     };
     requestBody?: never;
     responses: {
-      /** @description Array of `PublicSkillResource` */
       200: {
         headers: {
           [name: string]: unknown;
@@ -3513,7 +5378,25 @@ export interface operations {
         content: {
           'application/json': {
             data: {
-              data: components['schemas']['PublicSkillResource'][];
+              match: components['schemas']['SearchMatch'];
+              articles: {
+                title: string;
+                slug: string;
+                summary: string | null;
+                found_in: components['schemas']['SearchFoundIn'];
+                snippet: string | null;
+              }[];
+              categories: {
+                name: string;
+                slug: string;
+                group: string | null;
+              }[];
+              sections: {
+                article_title: string;
+                article_slug: string;
+                heading: string;
+                anchor: string;
+              }[];
             };
             error: {
               status: boolean;
@@ -3523,6 +5406,7 @@ export interface operations {
           };
         };
       };
+      422: components['responses']['ValidationException'];
       /** @description Too Many Requests */
       429: {
         headers: {
@@ -3534,7 +5418,7 @@ export interface operations {
       };
     };
   };
-  'publicSkill.show': {
+  'publicContent.view': {
     parameters: {
       query?: never;
       header?: never;
@@ -3543,9 +5427,12 @@ export interface operations {
       };
       cookie?: never;
     };
-    requestBody?: never;
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PublicViewRequest'];
+      };
+    };
     responses: {
-      /** @description `PublicSkillDetailResource` */
       200: {
         headers: {
           [name: string]: unknown;
@@ -3553,7 +5440,96 @@ export interface operations {
         content: {
           'application/json': {
             data: {
-              data: components['schemas']['PublicSkillDetailResource'];
+              /** @description add() writes only when the key is missing: atomic in Redis, so two quick reports count once */
+              counted: boolean;
+            };
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
+      };
+      404: components['responses']['ModelNotFoundException'];
+      422: components['responses']['ValidationException'];
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  'publicContent.viewCategory': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        slug: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PublicViewRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: {
+              /** @description add() writes only when the key is missing: atomic in Redis, so two quick reports count once */
+              counted: boolean;
+            };
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
+      };
+      404: components['responses']['ModelNotFoundException'];
+      422: components['responses']['ValidationException'];
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  'publicFile.url': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        key: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: {
+              url: string;
+              expires_at: string;
             };
             error: {
               status: boolean;
@@ -3766,6 +5742,174 @@ export interface operations {
       422: components['responses']['ValidationException'];
     };
   };
+  'saved.list': {
+    parameters: {
+      query?: {
+        kind?: components['schemas']['SavedKind'] | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Array of `SavedItemResource` */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: {
+              data: components['schemas']['SavedItemResource'][];
+            };
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      422: components['responses']['ValidationException'];
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  'saved.store': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SavedRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: null;
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      404: components['responses']['ModelNotFoundException'];
+      422: components['responses']['ValidationException'];
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  'saved.delete': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SavedRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: null;
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      404: components['responses']['ModelNotFoundException'];
+      422: components['responses']['ValidationException'];
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
+  'saved.position': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReadingPositionRequest'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': {
+            data: null;
+            error: {
+              status: boolean;
+              code: number;
+              messages: null;
+            };
+          };
+        };
+      };
+      401: components['responses']['AuthenticationException'];
+      404: components['responses']['ModelNotFoundException'];
+      422: components['responses']['ValidationException'];
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiError'];
+        };
+      };
+    };
+  };
   'search.query': {
     parameters: {
       query: {
@@ -3785,482 +5929,29 @@ export interface operations {
           'application/json': {
             data: {
               match: components['schemas']['SearchMatch'];
-              skills: {
+              articles: {
                 id: number;
                 title: string;
+                slug: string;
                 snippet: string | null;
+                is_public: boolean;
               }[];
-              goals: {
+              categories: {
                 id: number;
-                title: string;
-                snippet: string | null;
+                name: string;
+                slug: string;
+                group: string | null;
+                is_public: boolean;
               }[];
-              evidence: {
+              files: {
                 id: number;
-                title: string;
-                snippet: string | null;
+                is_file: boolean;
+                name: string;
+                path: string;
+                size: number | null;
+                thumbnail_url: string | null;
               }[];
             };
-            error: {
-              status: boolean;
-              code: number;
-              messages: null;
-            };
-          };
-        };
-      };
-      401: components['responses']['AuthenticationException'];
-      /** @description Forbidden */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiError'];
-        };
-      };
-      422: components['responses']['ValidationException'];
-    };
-  };
-  'skill.list': {
-    parameters: {
-      query?: {
-        id?: number | null;
-        page?: number | null;
-        per_page?: number | null;
-        sort_by?: string | null;
-        sort_order?: string | null;
-        name?: string | null;
-        category?: string | null;
-        is_public?: boolean | null;
-        current_level?: components['schemas']['SkillLevel'] | null;
-        tag_id?: number | null;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Array of `SkillResource` */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: {
-              data: components['schemas']['SkillResource'][];
-              links: components['schemas']['PaginationLinks'];
-              meta: components['schemas']['PaginationMeta'];
-            };
-            error: {
-              status: boolean;
-              code: number;
-              messages: null;
-            };
-          };
-        };
-      };
-      401: components['responses']['AuthenticationException'];
-      /** @description Forbidden */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiError'];
-        };
-      };
-      422: components['responses']['ValidationException'];
-    };
-  };
-  'skill.store': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['StoreSkillRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: number;
-            error: {
-              status: boolean;
-              code: number;
-              messages: null;
-            };
-          };
-        };
-      };
-      401: components['responses']['AuthenticationException'];
-      /** @description Forbidden */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiError'];
-        };
-      };
-      422: components['responses']['ValidationException'];
-    };
-  };
-  'skill.update': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: {
-      content: {
-        'application/json': components['schemas']['UpdateSkillRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: number;
-            error: {
-              status: boolean;
-              code: number;
-              messages: null;
-            };
-          };
-        };
-      };
-      401: components['responses']['AuthenticationException'];
-      /** @description Forbidden */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiError'];
-        };
-      };
-      /** @description Not Found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiError'];
-        };
-      };
-      422: components['responses']['ValidationException'];
-    };
-  };
-  'skill.delete': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['DeleteSkillRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: null;
-            error: {
-              status: boolean;
-              code: number;
-              messages: null;
-            };
-          };
-        };
-      };
-      401: components['responses']['AuthenticationException'];
-      /** @description Forbidden */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiError'];
-        };
-      };
-      422: components['responses']['ValidationException'];
-    };
-  };
-  'skill-level.list': {
-    parameters: {
-      query: {
-        id?: number | null;
-        page?: number | null;
-        per_page?: number | null;
-        sort_by?: string | null;
-        sort_order?: string | null;
-        skill_id: number;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Array of `SkillLevelResource` */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: {
-              data: components['schemas']['SkillLevelResource'][];
-              links: components['schemas']['PaginationLinks'];
-              meta: components['schemas']['PaginationMeta'];
-            };
-            error: {
-              status: boolean;
-              code: number;
-              messages: null;
-            };
-          };
-        };
-      };
-      401: components['responses']['AuthenticationException'];
-      /** @description Forbidden */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiError'];
-        };
-      };
-      422: components['responses']['ValidationException'];
-    };
-  };
-  'skill-level.store': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['StoreSkillLevelRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: number;
-            error: {
-              status: boolean;
-              code: number;
-              messages: null;
-            };
-          };
-        };
-      };
-      401: components['responses']['AuthenticationException'];
-      /** @description Forbidden */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiError'];
-        };
-      };
-      422: components['responses']['ValidationException'];
-    };
-  };
-  'tag.list': {
-    parameters: {
-      query?: {
-        id?: number | null;
-        page?: number | null;
-        per_page?: number | null;
-        sort_by?: string | null;
-        sort_order?: string | null;
-        name?: string | null;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Array of `TagResource` */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: {
-              data: components['schemas']['TagResource'][];
-              links: components['schemas']['PaginationLinks'];
-              meta: components['schemas']['PaginationMeta'];
-            };
-            error: {
-              status: boolean;
-              code: number;
-              messages: null;
-            };
-          };
-        };
-      };
-      401: components['responses']['AuthenticationException'];
-      /** @description Forbidden */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiError'];
-        };
-      };
-      422: components['responses']['ValidationException'];
-    };
-  };
-  'tag.store': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['StoreTagRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: number;
-            error: {
-              status: boolean;
-              code: number;
-              messages: null;
-            };
-          };
-        };
-      };
-      401: components['responses']['AuthenticationException'];
-      /** @description Forbidden */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiError'];
-        };
-      };
-      422: components['responses']['ValidationException'];
-    };
-  };
-  'tag.update': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        id: string;
-      };
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['UpdateTagRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: number;
-            error: {
-              status: boolean;
-              code: number;
-              messages: null;
-            };
-          };
-        };
-      };
-      401: components['responses']['AuthenticationException'];
-      /** @description Forbidden */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiError'];
-        };
-      };
-      /** @description Not Found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': components['schemas']['ApiError'];
-        };
-      };
-      422: components['responses']['ValidationException'];
-    };
-  };
-  'tag.delete': {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        'application/json': components['schemas']['DeleteTagRequest'];
-      };
-    };
-    responses: {
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          'application/json': {
-            data: null;
             error: {
               status: boolean;
               code: number;

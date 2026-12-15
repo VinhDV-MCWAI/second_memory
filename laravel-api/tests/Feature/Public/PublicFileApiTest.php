@@ -5,17 +5,17 @@ declare(strict_types=1);
 namespace Tests\Feature\Public;
 
 use App\Constants\MediaConst;
-use App\Models\Ledger\Evidence;
-use App\Models\Ledger\Skill;
+use App\Models\Content\CategoryAttachment;
+use App\Models\Content\ContentCategory;
 use App\Models\Master\AdminMst;
-use Illuminate\Support\Facades\DB;
+use App\Models\Media\MediaMgmt;
 use Illuminate\Support\Str;
 use Tests\Concerns\AuthenticatesAdmins;
 use Tests\Concerns\UploadsFiles;
 use Tests\TestCase;
 
 /**
- * LEDGER-01: files attached to public evidence on the public Skill Ledger.
+ * Files attached to public categories (ADR-0022): listed without folder paths, opened by key.
  */
 final class PublicFileApiTest extends TestCase
 {
@@ -25,106 +25,89 @@ final class PublicFileApiTest extends TestCase
     /** @var array<string, string> */
     private array $owner;
 
-    private Skill $skill;
-
-    private Evidence $evidence;
+    private ContentCategory $category;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->useFakeStorage();
         $this->owner = $this->loginAsOwner(AdminMst::factory()->create());
-        $this->skill = Skill::factory()->public()->create(['slug' => 'laravel']);
-        $this->evidence = Evidence::factory()->public()->create();
-        $this->evidence->skills()->attach($this->skill->id);
+        $this->category = ContentCategory::factory()->create(['slug' => 'aws']);
     }
 
-    public function test_the_skill_page_lists_available_files_without_folder_paths(): void
+    public function test_the_category_lists_available_files_without_folder_paths(): void
     {
         $pdf = $this->uploadFile($this->owner, 'certificate.pdf', 2048);
         $trashed = $this->uploadFile($this->owner, 'old.pdf');
-        $this->evidence->files()->attach([$pdf => ['position' => 0], $trashed => ['position' => 1]]);
+        $key = $this->attach($this->category, $pdf);
+        $this->attach($this->category, $trashed);
         $this->call('POST', '/api/admin/media/delete', ['ids' => [$trashed]], $this->owner)->assertOk();
 
-        $this->getJson('/api/public/skills/laravel')->assertOk()
-            ->assertJsonPath('data.data.evidence.0.files', [[
-                'key' => $this->keyOf($this->evidence, $pdf),
+        $this->getJson('/api/public/categories/aws')->assertOk()
+            ->assertJsonPath('data.data.attachments.0.file', [
+                'key' => $key,
                 'name' => 'certificate.pdf',
                 'size' => 2048,
                 'mime_type' => 'application/octet-stream',
-            ]]);
+                'thumbnail_url' => null,
+            ])
+            ->assertJsonPath('data.data.attachments.1.file', null);
     }
 
-    public function test_evidence_without_a_link_is_shown_with_its_files(): void
+    public function test_an_image_shows_its_thumbnail(): void
     {
-        $this->evidence->update(['url' => null]);
-        $this->evidence->files()->attach($this->uploadFile($this->owner, 'certificate.pdf'));
+        $photo = $this->uploadFile($this->owner, 'photo.jpg');
+        MediaMgmt::query()->findOrFail($photo)->update(['metadata' => [MediaConst::META_THUMBNAIL => MediaConst::THUMBNAIL_PREFIX.'photo.jpg.jpg']]);
+        $this->attach($this->category, $photo);
 
-        $this->getJson('/api/public/skills/laravel')->assertOk()
-            ->assertJsonPath('data.data.evidence.0.url', null)
-            ->assertJsonPath('data.data.evidence.0.files.0.name', 'certificate.pdf');
+        $url = (string) $this->getJson('/api/public/categories/aws')->assertOk()->json('data.data.attachments.0.file.thumbnail_url');
+        $this->assertStringContainsString(MediaConst::THUMBNAIL_PREFIX, $url);
+        $this->assertStringContainsString('inline=image%2Fjpeg', $url);
     }
 
-    public function test_a_file_of_public_evidence_gets_a_short_lived_link(): void
+    public function test_a_file_of_a_public_category_gets_a_short_lived_link(): void
     {
-        $pdf = $this->uploadFile($this->owner, 'certificate.pdf');
-        $zip = $this->uploadFile($this->owner, 'source.zip');
-        $this->evidence->files()->attach([$pdf, $zip]);
+        $pdf = $this->attach($this->category, $this->uploadFile($this->owner, 'certificate.pdf'));
+        $zip = $this->attach($this->category, $this->uploadFile($this->owner, 'source.zip'));
 
         // Shown in the browser with the type the server picked; anything else downloads
-        $this->getJson('/api/public/files/'.$this->keyOf($this->evidence, $pdf))->assertOk()
+        $this->getJson("/api/public/files/{$pdf}")->assertOk()
             ->assertJsonPath('data.url', fn (string $url): bool => str_contains($url, 'inline=application%2Fpdf')
                 && str_contains($url, 'X-Amz-Expires='.MediaConst::PREVIEW_URL_TTL_SECONDS));
-        $this->getJson('/api/public/files/'.$this->keyOf($this->evidence, $zip))->assertOk()
+        $this->getJson("/api/public/files/{$zip}")->assertOk()
             ->assertJsonPath('data.url', fn (string $url): bool => ! str_contains($url, 'inline=')
                 && str_contains($url, 'X-Amz-Expires='.MediaConst::DOWNLOAD_URL_TTL_SECONDS));
     }
 
-    public function test_files_not_on_the_public_ledger_are_not_found(): void
+    public function test_files_not_on_the_public_site_are_not_found(): void
     {
-        $privateEvidence = Evidence::factory()->create();
-        $privateEvidence->skills()->attach($this->skill->id);
-        $privateEvidence->files()->attach($this->uploadFile($this->owner, 'draft.txt'));
+        $private = $this->attach(ContentCategory::factory()->private()->create(), $this->uploadFile($this->owner, 'draft.txt'));
+        $inPrivateGroup = $this->attach(
+            ContentCategory::factory()->in(ContentCategory::factory()->private()->create())->create(),
+            $this->uploadFile($this->owner, 'hidden.txt'),
+        );
+        $trashedId = $this->uploadFile($this->owner, 'trashed.txt');
+        $trashed = $this->attach($this->category, $trashedId);
+        $this->call('POST', '/api/admin/media/delete', ['ids' => [$trashedId]], $this->owner)->assertOk();
 
-        $hiddenNote = Evidence::factory()->public()->fromObsidian()->create(['unpublished_at' => now()]);
-        $hiddenNote->skills()->attach($this->skill->id);
-        $hiddenNote->files()->attach($this->uploadFile($this->owner, 'hidden.txt'));
+        // Removed from the category: the old link stops working even though the file is still in Files
+        $detached = $this->attach($this->category, $this->uploadFile($this->owner, 'detached.txt'));
+        CategoryAttachment::query()->where('public_id', $detached)->delete();
 
-        $evidenceOfPrivateSkill = Evidence::factory()->public()->create();
-        $evidenceOfPrivateSkill->skills()->attach(Skill::factory()->create()->id);
-        $evidenceOfPrivateSkill->files()->attach($this->uploadFile($this->owner, 'rust.txt'));
-
-        $trashed = $this->uploadFile($this->owner, 'trashed.txt');
-        $this->evidence->files()->attach($trashed);
-        $trashedKey = $this->keyOf($this->evidence, $trashed);
-        $this->call('POST', '/api/admin/media/delete', ['ids' => [$trashed]], $this->owner)->assertOk();
-
-        // Detached: the old link stops working even though the file is still in the file manager
-        $detached = $this->uploadFile($this->owner, 'detached.txt');
-        $this->evidence->files()->attach($detached);
-        $detachedKey = $this->keyOf($this->evidence, $detached);
-        $this->evidence->files()->detach($detached);
-
-        $keys = [
-            $this->keyOf($privateEvidence),
-            $this->keyOf($hiddenNote),
-            $this->keyOf($evidenceOfPrivateSkill),
-            $trashedKey,
-            $detachedKey,
-            (string) Str::uuid(),
-        ];
-        foreach ($keys as $key) {
+        foreach ([$private, $inPrivateGroup, $trashed, $detached, (string) Str::uuid()] as $key) {
             $this->getJson("/api/public/files/{$key}")->assertNotFound();
         }
         // Not a key at all: no route
         $this->getJson('/api/public/files/1')->assertNotFound();
     }
 
-    private function keyOf(Evidence $evidence, ?int $mediaId = null): string
+    /**
+     * @return string the attachment's public key
+     */
+    private function attach(ContentCategory $category, int $mediaId): string
     {
-        return (string) DB::table('evidence_media')
-            ->where('evidence_id', $evidence->id)
-            ->when($mediaId !== null, fn ($query) => $query->where('media_id', $mediaId))
-            ->value('public_id');
+        $attachment = CategoryAttachment::query()->create(['content_category_id' => $category->id, 'title' => 'File', 'media_id' => $mediaId, 'position' => $mediaId]);
+
+        return (string) $attachment->refresh()->public_id;
     }
 }

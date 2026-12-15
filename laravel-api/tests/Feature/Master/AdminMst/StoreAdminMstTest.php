@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Master\AdminMst;
 
 use App\Constants\CommonVal;
+use App\Constants\Messages;
 use App\Enums\AuditEvent;
 use App\Enums\Gender;
 use App\Enums\IsActive;
@@ -398,12 +399,32 @@ class StoreAdminMstTest extends TestCase
     }
 
     /**
+     * MST_STR_021: Email domain without DNS record is rejected when the DNS check is on.
+     * A `.invalid` domain never resolves, so the result is the same with or without network.
+     */
+    public function test_ms_t_st_r_021_email_dns_check_rejects_unknown_domain()
+    {
+        config(['app.email_dns_check' => true]);
+        $admin = AdminMst::factory()->create(['password' => Hash::make('password')]);
+        $cookies = $this->getAuthCookies($admin);
+
+        $payload = $this->getValidPayload();
+        $payload['email'] = 'test@domain.invalid';
+
+        $response = $this->call('POST', $this->storeUrl, $payload, $cookies);
+
+        $this->assertCustomValidationErrors($response, 'email');
+        // Its own message: a typo in the domain is not "an invalid email address"
+        $this->assertSame([Messages::E0054], $response->json('error.messages.email'));
+    }
+
+    /**
      * Helper to generate valid payload
      */
     private function getValidPayload(): array
     {
         return [
-            'email' => 'test@gmail.com', // Use real domain for DNS check
+            'email' => 'test@gmail.com',
             'user_name' => 'testuser',
             'password' => 'Password123',
             'first_name' => 'Test',

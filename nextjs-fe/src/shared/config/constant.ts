@@ -151,6 +151,12 @@ export const UI_CONSTANTS = {
   ACTION_DELAY_MS: 300,
 } as const;
 
+/**
+ * When react-hook-form checks a field: first when it is left, then on every change, so errors
+ * show while typing without flagging a field the user has not reached yet.
+ */
+export const FORM_VALIDATION_MODE = 'onTouched';
+
 // Shared dialog (AppDialog) defaults, used for whatever a dialog does not set
 export const DIALOG_DEFAULTS = {
   SIZE: 'md',
@@ -186,9 +192,11 @@ export const THEME = {
 
 // Laravel session cookie (config('session.cookie') in laravel-api); only its presence is checked here
 export const SESSION_COOKIE_NAME = 'laravel_session';
+// Cookie of a device kept signed in (CommonVal::REMEMBER_COOKIE, AUTH-05): it signs in again once the session expired
+export const REMEMBER_COOKIE_NAME = 'remember_device';
 
 // Admin Routes
-/** Shortest text the admin search accepts (laravel-api LedgerConst::SEARCH_QUERY_MIN). */
+/** Shortest text the admin search accepts (laravel-api SearchConst::QUERY_MIN). */
 export const SEARCH_QUERY_MIN = 2;
 
 /** Query-string parameter of the search page. */
@@ -198,24 +206,29 @@ export const ADMIN_ROUTES = {
   DASHBOARD: '/admin',
   ADMINS: '/admin/admins',
   ROLES: '/admin/roles',
-  SKILLS: '/admin/skills',
-  TAGS: '/admin/tags',
-  EVIDENCE: '/admin/evidence',
-  GOALS: '/admin/goals',
+  DEPARTMENTS: '/admin/departments',
+  END_USERS: '/admin/end-users',
   SEARCH: '/admin/search',
   FILES: '/admin/files',
   FILES_TRASH: '/admin/files/trash',
   AUDIT_LOG: '/admin/audit-log',
-  LOGIN: '/login',
+  SESSIONS: '/admin/sessions',
+  CONTENT_CATEGORIES: '/admin/content-categories',
+  ARTICLES: '/admin/articles',
+  LOGIN: '/admin/login',
+} as const;
+
+/** Pages of the public site (public-site/src/lib/routes.ts) that admin screens link to (ADR-0022). */
+export const publicPaths = {
+  category: (slug: string) => `/categories/${encodeURIComponent(slug)}`,
+  article: (slug: string) => `/articles/${encodeURIComponent(slug)}`,
 } as const;
 
 /** audit_log.auditable_type values the backend writes (each service's `$auditableType`, ADR-0006). */
 export const AUDITABLE_TYPES = [
   'admin',
   'role',
-  'skill',
-  'skill_level',
-  'learning_goal',
-  'evidence',
-  'tag',
+  'department',
+  'content_category',
+  'article',
 ] as const;

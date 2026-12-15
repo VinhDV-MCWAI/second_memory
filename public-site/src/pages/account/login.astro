@@ -1,0 +1,73 @@
+---
+import Base from '@/layouts/Base.astro';
+import { ROUTES } from '@/lib/routes';
+---
+
+<Base title="Sign in — Second Memory">
+  <h1 class="text-3xl font-semibold">Sign in</h1>
+  <p class="text-muted-foreground mt-2">Keep favorites and things to read later.</p>
+  <form id="login" class="mt-8 max-w-sm space-y-4">
+    <label class="block">
+      <span class="text-sm">Username</span>
+      <input
+        name="username"
+        required
+        maxlength="30"
+        autocomplete="username"
+        autocapitalize="none"
+        class="mt-1 w-full rounded border bg-transparent px-3 py-2"
+      />
+    </label>
+    <label class="block">
+      <span class="text-sm">Password</span>
+      <input
+        name="password"
+        type="password"
+        required
+        maxlength="100"
+        autocomplete="current-password"
+        class="mt-1 w-full rounded border bg-transparent px-3 py-2"
+      />
+    </label>
+    <div data-errors hidden role="alert" class="text-sm text-red-600"></div>
+    <button type="submit" class="bg-primary rounded px-4 py-2 text-sm font-medium text-white">
+      Sign in
+    </button>
+  </form>
+  <p class="mt-6 text-sm">
+    No account yet?{' '}
+    <a data-register href={ROUTES.REGISTER} class="underline">
+      Create one
+    </a>
+  </p>
+  <p class="text-muted-foreground mt-2 text-sm">
+    Admin accounts (such as <code>root</code>) do not work here: they sign in at
+    <a href={ROUTES.ADMIN_LOGIN} class="underline">
+      {ROUTES.ADMIN_LOGIN}
+    </a>
+    .
+  </p>
+</Base>
+
+<script>
+  import { liveForm } from '@/scripts/live-form';
+  import { nextPage, signIn } from '@/scripts/user-api';
+
+  const form = document.querySelector<HTMLFormElement>('#login');
+  const live = form && liveForm(form);
+  const register = document.querySelector<HTMLAnchorElement>('a[data-register]');
+  if (register) register.href += location.search;
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const data = new FormData(form);
+    try {
+      await signIn('user/login', {
+        username: data.get('username'),
+        password: data.get('password'),
+      });
+      location.href = nextPage();
+    } catch (error) {
+      live?.showServerErrors(error);
+    }
+  });
+</script>

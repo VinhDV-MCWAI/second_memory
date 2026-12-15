@@ -19,10 +19,13 @@ Menu **Files** (`/admin/files`, cần quyền `media.list`).
 | Theo dõi upload | Khung **Uploads**: %, đã gửi / tổng, nút X để hủy; file lớn hiện "Processing in the background…" rồi "Done" khi việc nền báo về | — |
 | Xem trước | Bấm tên file hoặc nút con mắt: ảnh, PDF, video, nhạc, file chữ hiện ngay trong hộp thoại, có nút tải về. Chi tiết ở mục [Xem trước](#xem-trước) | `media.download-url` |
 | Tải về | Nút tải ở dòng file (link tạm 5 phút, tải đúng tên file) | `media.download-url` |
-| Đổi tên / Di chuyển | Nút bút chì / nút chuyển thư mục; di chuyển bằng cách gõ đường dẫn thư mục đích (ví dụ `/Docs/2026`) | `media.update` |
+| Đổi tên / Di chuyển | Nút bút chì / nút chuyển thư mục; di chuyển bằng cách chọn thư mục đích trong cây thư mục (bấm ▸ để mở thư mục con; một thư mục không chuyển được vào chính nó hay thư mục con của nó) | `media.update` |
 | Xóa | Nút thùng rác ở dòng, hoặc tick nhiều dòng rồi **Delete (n)**; hỏi lại trước khi xóa. File vào [thùng rác](#thùng-rác) 30 ngày | `media.delete` |
 | Thùng rác | Nút **Trash** (`/admin/files/trash`) | `media.trash-list` |
-| Xem file đang gắn vào bằng chứng nào | Cột **Evidence**: kẹp giấy + số lần gắn. Rê chuột vào file thấy tên các bằng chứng; thư mục đếm các file bên trong (không tính file đã xóa). Xóa file / thư mục đang được gắn thì hộp thoại xóa cảnh báo thêm số liên kết sẽ hiện "Deleted" | `media.list` |
+| Khóa thư mục theo phòng ban | Gắn thư mục cho phòng ban: chỉ thành viên (và vai trò Chủ) thấy và dùng được thư mục cùng mọi thứ bên trong. Luật và các chỗ bị chặn ở [phòng ban](phong-ban.md#khóa-thư-mục-trong-files). Nút chìa khóa (**Access**) ở dòng thư mục để chọn phòng ban; thư mục khóa có ổ khóa màu vàng cạnh tên | `media.access` + `department.list` |
+| Xem kích thước ảnh | Cột dung lượng và dòng dưới tên trong hộp xem trước hiện thêm rộng × cao (ví dụ `2.0 MB · 1920 × 1080`) với ảnh jpg, png, gif, webp, avif, bmp. Đọc từ 1 MB đầu của file ngay khi upload xong; ảnh hỏng không đọc được thì chỉ hiện dung lượng, upload vẫn thành công. Ảnh upload trước ngày 2026-10-15: chạy `docker exec ml-php php artisan media:read-image-sizes` (chạy lại bao nhiêu lần cũng được) | `media.list` |
+| Xem ảnh nhỏ, thời lượng | Ảnh (jpg, png, gif, webp, avif, bmp) và video (mp4, m4v, webm, ogv) có ảnh nhỏ cạnh tên file; video và nhạc (mp3, m4a, wav, ogg, oga, flac) có thời lượng cạnh dung lượng, ví dụ `45 MB · 1280 × 720 · 3:12`. Có cả trong hộp chọn file (Chèn file của bài viết, đính kèm của danh mục). Tạo ngầm vài giây sau khi upload xong, màn hình tự hỏi lại tới khi có (tối đa 30 giây). Chi tiết ở mục [Ảnh nhỏ và thời lượng](#ảnh-nhỏ-và-thời-lượng) | `media.list` |
+| Xem file đang dùng ở đâu | Cột **Used in**: các danh mục đính kèm file (**Category:** tên) và các bài viết nhúng file bằng `![[file:…]]` (**Article:** tên). Trống là chưa dùng ở đâu. Từ 2026-10-22 ([ADR-0022](../adr/0022-trang-tai-lieu-kinh-nghiem.md)) | `media.list` |
 
 Nút nào không có quyền thì không hiện (API vẫn chặn bằng 403). Vai trò Chỉ xem: xem và tải về.
 
@@ -30,11 +33,11 @@ Upload chạy lần lượt từng file (file lớn đã tự gửi 4 phần cù
 
 ### Thùng rác
 
-File đã xóa nằm trong thùng rác **30 ngày**, sau đó MinIO tự xóa hẳn và dòng đó biến khỏi thùng rác. Mỗi ngày lúc 0 giờ, lệnh `media:prune-trash` (container `ml-scheduler`) xóa hẳn khỏi bảng `media_mgmt` mọi dòng đã xóa quá 30 ngày (file, thư mục, upload hỏng), kèm liên kết của file đó với bằng chứng, và ghi `purged` vào nhật ký. Chạy tay: `docker exec ml-php php artisan media:prune-trash`.
+File đã xóa nằm trong thùng rác **30 ngày**, sau đó MinIO tự xóa hẳn và dòng đó biến khỏi thùng rác. Mỗi ngày lúc 0 giờ, lệnh `media:prune-trash` (container `ml-scheduler`) xóa hẳn khỏi bảng `media_mgmt` mọi dòng đã xóa quá 30 ngày (file, thư mục, upload hỏng), kèm đính kèm danh mục và liên kết nhúng trong bài viết của file đó, và ghi `purged` vào nhật ký. Chạy tay: `docker exec ml-php php artisan media:prune-trash`.
 
 | Thao tác | Kết quả | Quyền |
 |---|---|---|
-| Xem | Tên, thư mục cũ, dung lượng, ngày xóa, ai xóa, còn mấy ngày. Lọc theo tên | `media.trash-list` (vai trò Chỉ xem cũng có) |
+| Xem | Ảnh nhỏ (nếu có), tên, thư mục cũ, dung lượng, ngày xóa, ai xóa, còn mấy ngày. Lọc theo tên | `media.trash-list` (vai trò Chỉ xem cũng có) |
 | **Restore** | File về đúng thư mục cũ. Thư mục cũ đã bị xóa thì tự tạo lại (cả các thư mục cha). Tên đã có file khác dùng thì đặt thành `tên (restored).đuôi`, rồi `tên (restored 2).đuôi`, … | `media.trash-restore` |
 | **Delete forever** (từng file hoặc tick nhiều) | Hỏi lại, rồi xóa hẳn: không khôi phục được nữa | `media.trash-delete` |
 | **Empty trash** | Hỏi lại, rồi xóa hẳn mọi file trong thùng rác | `media.trash-empty` |
@@ -46,6 +49,26 @@ File đã xóa nằm trong thùng rác **30 ngày**, sau đó MinIO tự xóa h�
 | Cách MinIO giữ file | Kho chính bật lưu phiên bản. Xóa chỉ đặt một "dấu đã xóa", dữ liệu vẫn còn. Khôi phục là gỡ dấu đó. Xóa vĩnh viễn là xóa mọi phiên bản. Luật trong `docker/minio/ilm-history.json`: phiên bản cũ mất sau 30 ngày |
 | Trước ngày 2026-10-15 | Luật cũ giữ 5 phiên bản cũ gần nhất **mãi mãi**, nên file đã xóa không bao giờ được giải phóng dung lượng. Đã sửa |
 | Nhật ký thay đổi | Khôi phục ghi `restored`, xóa vĩnh viễn ghi `purged` |
+
+### Ảnh nhỏ và thời lượng
+
+Từ 2026-10-15. Upload xong thì một việc nền (container `ml-queue`, không hiện thông báo) dùng **ffmpeg** đọc file trên MinIO qua link ký tạm, chỉ tải những đoạn cần, không tải cả file:
+
+| Loại | Kết quả |
+|---|---|
+| Video | Thời lượng, rộng × cao, ảnh nhỏ là khung hình ở giây thứ 1 (video ngắn hơn thì khung đầu) |
+| Nhạc | Thời lượng |
+| Ảnh | Ảnh nhỏ. Ảnh trên 50 triệu điểm ảnh thì bỏ qua để không tràn bộ nhớ của worker |
+
+| Ghi chú | |
+|---|---|
+| Ảnh nhỏ | JPEG rộng tối đa 320 px, lưu trong kho chính tại `thumbnails/<tên file trong kho>.jpg`, tên ghi trong cột `metadata` |
+| File ffmpeg không đọc được | Upload vẫn thành công, chỉ không có ảnh nhỏ và thời lượng. Lý do ghi vào log (`ffprobe could not read a file`) |
+| An toàn | Mỗi lần chạy ffmpeg tối đa 60 giây. ffmpeg chỉ được đọc file qua mạng (http) và chỉ với các định dạng video, nhạc, ảnh thông thường: một file giả làm video nhưng bên trong là danh sách phát (trỏ tới file khác trên máy) bị từ chối |
+| Xóa | Ảnh nhỏ ở lại cùng file (không bị đặt dấu đã xóa), nên thùng rác vẫn hiện được (từ 2026-10-17). Xóa vĩnh viễn hoặc lệnh dọn hằng ngày thì xóa luôn ảnh nhỏ |
+| Trang public | File đính kèm danh mục công khai cũng hiện ảnh nhỏ, xem [Trang public](trang-public.md) |
+| File upload trước ngày 2026-10-15 | `docker exec ml-php php artisan media:read-media-info`. Chạy lại bao nhiêu lần cũng được: file đã đọc (kể cả không đọc được) được bỏ qua |
+| Image PHP | Có thêm ffmpeg nên image bản dev nặng 433 MB (trước là 252 MB) |
 
 ### Xem trước
 
@@ -140,7 +163,7 @@ Tất cả nằm dưới `/api/admin/media/`. Mỗi API là một quyền trong 
 
 | API | Làm gì | Quyền | Chỉ xem |
 |---|---|---|---|
-| `GET list?folder=/Docs&name=…` | Con trực tiếp của thư mục (mặc định `/`), thư mục đứng trước. Mỗi file có ô `preview`: `image`, `pdf`, `video`, `audio`, `text` hoặc null (chỉ tải về); `attached_count` (số liên kết với bằng chứng, thư mục đếm file bên trong), `used_by` (`[{id, title}]` các bằng chứng dùng file) | `media.list` | Được |
+| `GET list?folder=/Docs&name=…` | Con trực tiếp của thư mục (mặc định `/`), thư mục đứng trước. Mỗi file có ô `preview`: `image`, `pdf`, `video`, `audio`, `text` hoặc null (chỉ tải về); `used_in` (`[{kind, id, title}]`: `kind` là `category` cho danh mục đính kèm file, `article` cho bài viết nhúng file) | `media.list` | Được |
 | `POST store-folder` `{folder, name}` | Tạo thư mục | `media.store-folder` | Không |
 | `POST upload-url` `{folder, name, size, mime_type}` | Xin link PUT cho file ≤ 100 MB; trả `{id, url, method, headers, expires_at}` | `media.upload-url` | Không |
 | `POST complete/{id}` | Báo đã gửi xong; trả thông tin file | `media.complete` | Không |
@@ -158,7 +181,7 @@ Tất cả nằm dưới `/api/admin/media/`. Mỗi API là một quyền trong 
 | `POST trash/delete` `{ids}` | Xóa vĩnh viễn các file trong thùng rác; trả số file đã xóa | `media.trash-delete` | Không |
 | `POST trash/empty` | Dọn sạch thùng rác; trả số file đã xóa | `media.trash-empty` | Không |
 
-File có thể được [đính kèm vào bằng chứng](skill-ledger.md#file-đính-kèm-bằng-chứng) của Skill Ledger. Xóa file đang đính kèm thì bằng chứng vẫn giữ và đánh dấu "Deleted"; khôi phục từ thùng rác là hiện lại; xóa vĩnh viễn thì tự gỡ khỏi bằng chứng.
+File có thể được đính kèm vào danh mục hoặc nhúng trong bài viết ([danh mục và bài viết](bai-viet.md)). Xóa file vào thùng rác thì trang public thôi hiện nó; khôi phục là hiện lại; xóa vĩnh viễn thì tự gỡ khỏi đính kèm và khỏi danh sách file nhúng của bài.
 
 Mọi thay đổi (tạo thư mục, upload xong, đổi tên, chuyển, xóa) ghi vào [nhật ký thay đổi](nhat-ky-thay-doi.md) với loại `media`.
 
@@ -168,7 +191,7 @@ Mọi thay đổi (tạo thư mục, upload xong, đổi tên, chuyển, xóa) g
 |---|---|
 | Kho `media-official` | File chính thức, tên trong kho là `năm/tháng/uuid.đuôi`; bật lưu phiên bản, phiên bản cũ (file đã xóa) mất sau 30 ngày |
 | Kho `media-temp` | Chưa dùng; tự xóa sau 1 ngày |
-| Bảng `media_mgmt` | Tên, đường dẫn ảo (`/Docs/a.pdf`), dung lượng, loại file, trạng thái (0 đang tải lên, 1 đang xử lý, 2 hoàn tất, 3 lỗi), mã upload chia phần (`upload_id`, xóa khi ghép xong), đã xóa hay chưa |
+| Bảng `media_mgmt` | Tên, đường dẫn ảo (`/Docs/a.pdf`), dung lượng, rộng × cao, thời lượng, `metadata` (tên ảnh nhỏ), loại file, trạng thái (0 đang tải lên, 1 đang xử lý, 2 hoàn tất, 3 lỗi), mã upload chia phần (`upload_id`, xóa khi ghép xong), đã xóa hay chưa |
 
 ## Cấu hình
 
@@ -188,11 +211,12 @@ Mọi thay đổi (tạo thư mục, upload xong, đổi tên, chuyển, xóa) g
 | Nói chuyện với MinIO | `app/Services/Media/ObjectStorage.php` (thư viện `aws/aws-sdk-php`) |
 | Upload chia phần, dọn upload treo | `app/Services/Media/MultipartUploadService.php`, `app/Jobs/Media/ProcessUploadJob.php`, `app/Console/Commands/CleanStuckUploadsCommand.php` (lịch trong `routes/console.php`) |
 | Dọn dòng đã xóa quá 30 ngày | `app/Console/Commands/PruneTrashCommand.php`, `MediaTrashService::pruneExpired()`; test `tests/Feature/Media/PruneTrashCommandTest.php` |
+| Kích thước ảnh, ảnh nhỏ, thời lượng | `MediaService::imageSize()`, `app/Services/Media/MediaInfoService.php` (gọi ffprobe / ffmpeg), `app/Jobs/Media/ReadMediaInfoJob.php`, lệnh `media:read-image-sizes` và `media:read-media-info`; test `tests/Feature/Media/{ImageSizeTest,MediaInfoTest}.php` (ffmpeg giả bằng `Process::fake()`) |
 | Truy vấn | `app/Repositories/Media/MediaRepository.php` |
 | Test | `tests/Feature/Media/{MediaApiTest,MultipartUploadApiTest}.php` (MinIO giả trong bộ nhớ: `tests/Fakes/FakeObjectStorage.php`) |
 | Bộ upload phía trình duyệt | `nextjs-fe/src/features/media/lib/uploader.ts` (`uploadFile(file, {folder, onProgress, signal})`) |
 | Màn hình | `nextjs-fe/src/app/admin/files/page.tsx`, `src/features/media/components/` (trình duyệt file, khung upload, hộp thoại), `src/features/media/hooks/` (danh sách, hàng chờ upload) |
-| Test e2e | `e2e/tests/files.spec.ts` (thư mục, file nhỏ, file 120 MB qua việc nền, đổi tên, tải về, xóa) |
+| Test e2e | `e2e/tests/files.spec.ts` (thư mục, file nhỏ, file 120 MB qua việc nền, đổi tên, tải về, xóa; xem trước; ảnh nhỏ và thời lượng của ảnh và video thật) |
 | nginx | nhánh `/media-official/` trong `docker/nginx/default.conf` |
 | MinIO | `docker/minio/create-buckets.sh` (kho, quyền, tắt đọc công khai) |
 
@@ -204,3 +228,10 @@ Mọi thay đổi (tạo thư mục, upload xong, đổi tên, chuyển, xóa) g
 | [Việc nền và thông báo tức thì](viec-nen-va-thong-bao.md) (dùng chung) | Xong |
 | Upload file lớn chia phần, xử lý nền, dọn upload treo | Xong |
 | Giao diện quản lý file | Xong |
+| Tiếp tục upload dở sau khi tải lại trang | Xong |
+| Xem trước ảnh, PDF, video, nhạc, file chữ | Xong |
+| Thùng rác 30 ngày, khôi phục, xóa vĩnh viễn, dọn hằng ngày | Xong |
+| Gắn file vào bằng chứng của Skill Ledger, cột Evidence ở màn hình Files | Xong, bỏ cùng Skill Ledger (2026-10-20) |
+| Cột Used in: danh mục đính kèm file, bài viết nhúng file | Xong (2026-10-22) |
+| Kích thước ảnh (rộng × cao) | Xong |
+| Thời lượng video, nhạc; ảnh nhỏ của ảnh và video | Xong |

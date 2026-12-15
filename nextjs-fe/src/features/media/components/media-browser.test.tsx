@@ -154,16 +154,42 @@ describe('MediaBrowser', () => {
     await waitFor(() => expect(deleted).toHaveBeenCalledWith({ ids: [2] }));
   });
 
-  it('shows where a file is attached and warns before deleting it', async () => {
+  it('shows the thumbnail and the length of a video', async () => {
     server.use(
       http.get(apiUrl('/admin/media/list'), () =>
         HttpResponse.json(
           page([
-            { ...item(1, 'Docs', false), attached_count: 0, used_by: [] },
             {
-              ...item(2, 'cert.pdf', true),
-              attached_count: 1,
-              used_by: [{ id: 9, title: 'AWS exam' }],
+              ...item(1, 'clip.mp4', true),
+              width: 1280,
+              height: 720,
+              duration: 75,
+              thumbnail_url: 'http://storage.test/thumb.jpg',
+            },
+            item(2, 'notes.txt', true),
+          ]),
+        ),
+      ),
+    );
+    const { container } = renderBrowser();
+
+    expect(await screen.findByText('2.0 KB · 1280 × 720 · 1:15')).toBeTruthy();
+    const thumbnails = container.querySelectorAll('img');
+    expect(thumbnails).toHaveLength(1);
+    expect(thumbnails[0].getAttribute('src')).toBe('http://storage.test/thumb.jpg');
+  });
+
+  it('says which categories and articles use a file', async () => {
+    server.use(
+      http.get(apiUrl('/admin/media/list'), () =>
+        HttpResponse.json(
+          page([
+            {
+              ...item(1, 'chung-chi.pdf', true),
+              used_in: [
+                { kind: 'category', id: 4, title: 'Laravel' },
+                { kind: 'article', id: 9, title: 'Hàng đợi' },
+              ],
             },
           ]),
         ),
@@ -171,9 +197,10 @@ describe('MediaBrowser', () => {
     );
     renderBrowser();
 
-    expect(await screen.findByLabelText('file')).toBeTruthy();
-    fireEvent.click(screen.getAllByRole('button', { name: 'delete' })[1]);
-    expect(await screen.findByText(/usedBy.deleteWarning/)).toBeTruthy();
+    expect(await screen.findByText('Laravel')).toBeTruthy();
+    expect(screen.getByText('Hàng đợi')).toBeTruthy();
+    expect(screen.getByText('usedIn.category:')).toBeTruthy();
+    expect(screen.getByText('usedIn.article:')).toBeTruthy();
   });
 
   it('resumes an unfinished upload when the same file is uploaded into the same folder', async () => {
@@ -244,5 +271,44 @@ describe('MediaBrowser', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'preview.open' })[1]);
     // Shown as text: the markup is not interpreted
     await screen.findByText('# Hello <script>x</script>');
+  });
+
+  it('marks a locked folder and gives a folder to departments', async () => {
+    granted = [...ALL, 'media.access', 'department.list'];
+    let body: unknown;
+    server.use(
+      http.get(apiUrl('/admin/media/list'), () =>
+        HttpResponse.json(
+          page([
+            { ...item(1, 'Docs', false), department_ids: [] },
+            { ...item(5, 'Secret', false), department_ids: [4] },
+          ]),
+        ),
+      ),
+      http.get(apiUrl('/admin/department/list'), () =>
+        HttpResponse.json(page([{ id: 4, name: 'Sales' }])),
+      ),
+      http.put(apiUrl('/admin/media/access/1'), async ({ request }) => {
+        body = await request.json();
+        return HttpResponse.json(envelope(1));
+      }),
+    );
+    renderBrowser();
+
+    await screen.findByText('Secret');
+    expect(screen.getAllByRole('img', { name: 'access.lockedIcon' })).toHaveLength(1);
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'access.open' })[0]);
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'Sales' }));
+    fireEvent.click(screen.getByRole('button', { name: 'save' }));
+
+    await waitFor(() => expect(body).toEqual({ department_ids: [4] }));
+    expect(notification.success).toHaveBeenCalledWith('locked');
+  });
+
+  it('hides the access button without the permission', async () => {
+    renderBrowser();
+    await screen.findByText('notes.txt');
+    expect(screen.queryByRole('button', { name: 'access.open' })).toBeNull();
   });
 });

@@ -8,6 +8,7 @@ import { AppDialog } from '@/components/common/app-dialog';
 import { FormField } from '@/components/common/form-field';
 import { Input } from '@/components/ui/input';
 import { handleBindErrors } from '@/shared/utils/error-handler';
+import { FORM_VALIDATION_MODE } from '@/shared/config';
 
 const FORM_ID = 'media-field-form';
 
@@ -15,8 +16,6 @@ interface MediaFieldDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
-  /** Request field the value is sent as; server errors on it show under the input. */
-  field: 'name' | 'folder';
   label: string;
   hint?: string;
   initialValue: string;
@@ -25,12 +24,11 @@ interface MediaFieldDialogProps {
   onSubmit: (value: string) => Promise<unknown>;
 }
 
-/** One-input dialog of the file screen: new folder, rename, move. */
+/** One-input dialog of the file screen: new folder, rename. */
 export function MediaFieldDialog({
   open,
   onOpenChange,
   title,
-  field,
   label,
   hint,
   initialValue,
@@ -38,24 +36,21 @@ export function MediaFieldDialog({
   schema,
   onSubmit,
 }: MediaFieldDialogProps) {
-  const form = useForm<{ name: string; folder: string }>({
-    resolver: zodResolver(
-      z.object({
-        name: field === 'name' ? schema : z.string(),
-        folder: field === 'folder' ? schema : z.string(),
-      }),
-    ),
-    defaultValues: { name: '', folder: '' },
+  // Sent as `name`, so a server error on it shows under the input
+  const form = useForm<{ name: string }>({
+    mode: FORM_VALIDATION_MODE,
+    resolver: zodResolver(z.object({ name: schema })),
+    defaultValues: { name: '' },
   });
   const { register, handleSubmit, reset, setError, formState } = form;
 
   useEffect(() => {
-    if (open) reset({ name: '', folder: '', [field]: initialValue });
-  }, [open, field, initialValue, reset]);
+    if (open) reset({ name: initialValue });
+  }, [open, initialValue, reset]);
 
   const submit = handleSubmit(async (values) => {
     try {
-      await onSubmit(values[field].trim());
+      await onSubmit(values.name.trim());
       onOpenChange(false);
     } catch (error) {
       handleBindErrors(error, setError);
@@ -70,12 +65,17 @@ export function MediaFieldDialog({
       size="sm"
       dirty={formState.isDirty}
       actions={[
-        { key: 'submit', label: submitLabel, form: FORM_ID, disabled: formState.isSubmitting },
+        {
+          key: 'submit',
+          label: submitLabel,
+          form: FORM_ID,
+          disabled: formState.isSubmitting || !formState.isValid,
+        },
       ]}
     >
       <form id={FORM_ID} onSubmit={submit} noValidate>
-        <FormField id="media-field" label={label} required error={formState.errors[field]?.message}>
-          <Input id="media-field" autoFocus {...register(field)} />
+        <FormField id="media-field" label={label} required error={formState.errors.name?.message}>
+          <Input id="media-field" autoFocus {...register('name')} />
         </FormField>
         {hint && <p className="mt-2 text-xs text-muted-foreground">{hint}</p>}
       </form>

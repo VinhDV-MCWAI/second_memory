@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { Gender, AdminStatus, EvidenceType, GoalStatus, SkillLevel } from '@/shared/enums';
+import { Gender, AdminStatus } from '@/shared/enums';
 import { ValidationRules } from './validation-rules';
 
 type Translator = (key: string, params?: Record<string, string | number>) => string;
@@ -40,13 +40,19 @@ export const getFirstNameValidation = (t: Translator) =>
   z
     .string()
     .min(1, t('firstName.required'))
-    .max(ValidationRules.NAME_MAX, t('firstName.maxLength', { max: ValidationRules.NAME_MAX }));
+    .max(
+      ValidationRules.FIRST_NAME_MAX,
+      t('firstName.maxLength', { max: ValidationRules.FIRST_NAME_MAX }),
+    );
 
 export const getLastNameValidation = (t: Translator) =>
   z
     .string()
     .min(1, t('lastName.required'))
-    .max(ValidationRules.NAME_MAX, t('lastName.maxLength', { max: ValidationRules.NAME_MAX }));
+    .max(
+      ValidationRules.LAST_NAME_MAX,
+      t('lastName.maxLength', { max: ValidationRules.LAST_NAME_MAX }),
+    );
 
 export const getAddressValidation = (t: Translator) =>
   z
@@ -70,46 +76,200 @@ export const getAvatarValidation = (t: Translator) =>
 export const genderValidation = z.nativeEnum(Gender);
 export const adminStatusValidation = z.nativeEnum(AdminStatus);
 
-// Admin schema matching StoreAdminMstRequest
-export const getAdminSchema = (t: Translator) =>
+/** `YYYY-MM-DD` of a date input, empty or within MIN_DATE…MAX_DATE (CommonVal on the API). */
+const getBirthValidation = (t: Translator) =>
+  z
+    .string()
+    .refine(
+      (value) =>
+        value === '' ||
+        (new Date(value) >= ValidationRules.MIN_DATE &&
+          new Date(value) <= ValidationRules.MAX_DATE),
+      t('birth.range', {
+        min: ValidationRules.MIN_DATE.getFullYear(),
+        max: ValidationRules.MAX_DATE.getFullYear(),
+      }),
+    )
+    .optional();
+
+// Admin schema matching StoreAdminMstRequest (a new admin needs a password) and UpdateAdminMstRequest
+export const getAdminSchema = (t: Translator, creating = false) =>
   z.object({
     email: getEmailValidation(t),
     user_name: getUsernameValidation(t),
-    password: z.union([getPasswordValidation(t), z.literal('')]).optional(),
+    password: creating
+      ? z.string().min(1, t('password.required')).pipe(getPasswordValidation(t))
+      : z.union([getPasswordValidation(t), z.literal('')]).optional(),
     first_name: getFirstNameValidation(t),
     last_name: getLastNameValidation(t),
     address: getAddressValidation(t),
     phone_number: getPhoneValidation(t),
-    birth: z.string().optional(),
+    birth: getBirthValidation(t),
     gender: genderValidation,
     status: adminStatusValidation,
     role_ids: z.array(z.number()),
+    department_ids: z.array(z.number()),
     is_active: z.boolean(),
     avatar: getAvatarValidation(t),
   });
 
 export type AdminFormData = z.infer<ReturnType<typeof getAdminSchema>>;
 
-/** Today as `YYYY-MM-DD` in the browser's time zone (level changes cannot be in the future). */
-const today = () => {
-  const now = new Date();
-  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+/** http(s) only, like the API's `url:http,https` rule: no javascript: or data: links. */
+/** Starts like Laravel's `url:http,https` rule wants it: the browser's URL parser alone accepts `https:host`. */
+const HTTP_URL_START = /^https?:\/\/[^\s/?#]+/i;
+
+const isHttpUrl = (value: string) => {
+  if (!HTTP_URL_START.test(value)) return false;
+  try {
+    return new URL(value).hostname !== '';
+  } catch {
+    return false;
+  }
 };
 
-// Tag schema matching StoreTagRequest
-export const getTagSchema = (t: Translator) =>
+/** Evidence of a category: a link, a file of the file manager, or both (ADR-0022). */
+const getAttachmentSchema = (t: Translator) =>
+  z
+    .object({
+      id: z.number().int().optional(),
+      title: z
+        .string()
+        .trim()
+        .min(1, t('attachmentTitle.required'))
+        .max(
+          ValidationRules.ATTACHMENT_TITLE_MAX,
+          t('attachmentTitle.maxLength', { max: ValidationRules.ATTACHMENT_TITLE_MAX }),
+        ),
+      url: z
+        .string()
+        .trim()
+        .max(
+          ValidationRules.ATTACHMENT_URL_MAX,
+          t('url.maxLength', { max: ValidationRules.ATTACHMENT_URL_MAX }),
+        )
+        .refine((value) => value === '' || isHttpUrl(value), t('url.invalid')),
+      media_id: z.number().int().nullable(),
+      note: z
+        .string()
+        .max(
+          ValidationRules.ATTACHMENT_NOTE_MAX,
+          t('note.maxLength', { max: ValidationRules.ATTACHMENT_NOTE_MAX }),
+        ),
+    })
+    .refine((item) => item.url !== '' || item.media_id !== null, {
+      message: t('url.linkOrFile'),
+      path: ['url'],
+    });
+
+export type AttachmentFormData = z.infer<ReturnType<typeof getAttachmentSchema>>;
+
+// Group or category, matching StoreContentCategoryRequest (ADR-0022): the description is Markdown
+export const getContentCategorySchema = (t: Translator) =>
   z.object({
     name: z
       .string()
       .trim()
-      .min(1, t('tagName.required'))
+      .min(1, t('categoryName.required'))
       .max(
-        ValidationRules.TAG_NAME_MAX,
-        t('tagName.maxLength', { max: ValidationRules.TAG_NAME_MAX }),
+        ValidationRules.CATEGORY_NAME_MAX,
+        t('categoryName.maxLength', { max: ValidationRules.CATEGORY_NAME_MAX }),
       ),
+    description: z
+      .string()
+      .max(
+        ValidationRules.CATEGORY_DESCRIPTION_MAX,
+        t('description.maxLength', { max: ValidationRules.CATEGORY_DESCRIPTION_MAX }),
+      ),
+    parent_id: z.number().int().nullable(),
+    is_public: z.boolean(),
+    attachments: z.array(getAttachmentSchema(t)).max(ValidationRules.ATTACHMENTS_MAX),
   });
 
-export type TagFormData = z.infer<ReturnType<typeof getTagSchema>>;
+export type ContentCategoryFormData = z.infer<ReturnType<typeof getContentCategorySchema>>;
+
+// Article, matching StoreArticleRequest (ADR-0022): the body is Markdown, any number of categories
+export const getArticleSchema = (t: Translator) =>
+  z.object({
+    parent_id: z.number().int().nullable(),
+    category_ids: z.array(z.number().int()),
+    title: z
+      .string()
+      .trim()
+      .min(1, t('articleTitle.required'))
+      .max(
+        ValidationRules.ARTICLE_TITLE_MAX,
+        t('articleTitle.maxLength', { max: ValidationRules.ARTICLE_TITLE_MAX }),
+      ),
+    summary: z
+      .string()
+      .max(
+        ValidationRules.ARTICLE_SUMMARY_MAX,
+        t('summary.maxLength', { max: ValidationRules.ARTICLE_SUMMARY_MAX }),
+      ),
+    body: z
+      .string()
+      .trim()
+      .min(1, t('articleBody.required'))
+      .max(
+        ValidationRules.ARTICLE_BODY_MAX,
+        t('articleBody.maxLength', { max: ValidationRules.ARTICLE_BODY_MAX }),
+      ),
+    is_public: z.boolean(),
+  });
+
+export type ArticleFormData = z.infer<ReturnType<typeof getArticleSchema>>;
+
+// Department schema matching StoreDepartmentRequest (ADR-0017)
+export const getDepartmentSchema = (t: Translator) =>
+  z.object({
+    code: z
+      .string()
+      .trim()
+      .min(1, t('departmentCode.required'))
+      .max(
+        ValidationRules.DEPARTMENT_CODE_MAX,
+        t('departmentCode.maxLength', { max: ValidationRules.DEPARTMENT_CODE_MAX }),
+      ),
+    name: z
+      .string()
+      .trim()
+      .min(1, t('departmentName.required'))
+      .max(
+        ValidationRules.DEPARTMENT_NAME_MAX,
+        t('departmentName.maxLength', { max: ValidationRules.DEPARTMENT_NAME_MAX }),
+      ),
+    description: z
+      .string()
+      .max(
+        ValidationRules.DEPARTMENT_DESCRIPTION_MAX,
+        t('description.maxLength', { max: ValidationRules.DEPARTMENT_DESCRIPTION_MAX }),
+      ),
+    is_active: z.boolean(),
+  });
+
+export type DepartmentFormData = z.infer<ReturnType<typeof getDepartmentSchema>>;
+
+// End user (ADR-0020), matching UpdateEndUserRequest: lock / unlock, optional new password
+export const getEndUserSchema = (t: Translator) =>
+  z.object({
+    is_active: z.boolean(),
+    password: z.union([
+      z
+        .string()
+        .min(
+          ValidationRules.END_USER_PASSWORD_MIN,
+          t('password.minLength', { min: ValidationRules.END_USER_PASSWORD_MIN }),
+        )
+        .max(
+          ValidationRules.PASSWORD_MAX,
+          t('password.maxLength', { max: ValidationRules.PASSWORD_MAX }),
+        ),
+      z.literal(''),
+    ]),
+  });
+
+export type EndUserFormData = z.infer<ReturnType<typeof getEndUserSchema>>;
 
 // Role schema matching StoreRoleRequest (ADR-0013)
 export const getRoleSchema = (t: Translator) =>
@@ -126,125 +286,3 @@ export const getRoleSchema = (t: Translator) =>
   });
 
 export type RoleFormData = z.infer<ReturnType<typeof getRoleSchema>>;
-
-// Level entry matching StoreSkillLevelRequest (without skill_id)
-export const getSkillLevelSchema = (t: Translator) =>
-  z.object({
-    level: z.nativeEnum(SkillLevel, { message: t('level.required') }),
-    changed_on: z.string().refine((value) => value === '' || value <= today(), {
-      message: t('changedOn.future'),
-    }),
-    reason: z
-      .string()
-      .max(
-        ValidationRules.LEVEL_REASON_MAX,
-        t('reason.maxLength', { max: ValidationRules.LEVEL_REASON_MAX }),
-      ),
-  });
-
-export type SkillLevelFormData = z.infer<ReturnType<typeof getSkillLevelSchema>>;
-
-// Skill schema matching StoreSkillRequest; the level fields are sent on create only (UpdateSkillRequest has none)
-export const getSkillSchema = (t: Translator) =>
-  getSkillLevelSchema(t).extend({
-    name: z
-      .string()
-      .trim()
-      .min(1, t('skillName.required'))
-      .max(
-        ValidationRules.SKILL_NAME_MAX,
-        t('skillName.maxLength', { max: ValidationRules.SKILL_NAME_MAX }),
-      ),
-    category: z
-      .string()
-      .trim()
-      .min(1, t('category.required'))
-      .max(
-        ValidationRules.SKILL_CATEGORY_MAX,
-        t('category.maxLength', { max: ValidationRules.SKILL_CATEGORY_MAX }),
-      ),
-    description: z
-      .string()
-      .max(
-        ValidationRules.SKILL_DESCRIPTION_MAX,
-        t('description.maxLength', { max: ValidationRules.SKILL_DESCRIPTION_MAX }),
-      ),
-    is_public: z.boolean(),
-    tag_ids: z.array(z.number()),
-  });
-
-export type SkillFormData = z.infer<ReturnType<typeof getSkillSchema>>;
-
-/** http(s) only, like the API's `url:http,https` rule: no javascript: or data: links (REQ-002 US-2). */
-const isHttpUrl = (value: string) => {
-  try {
-    return ['http:', 'https:'].includes(new URL(value).protocol);
-  } catch {
-    return false;
-  }
-};
-
-// Evidence schema matching StoreEvidenceRequest: a link, files, or both (LEDGER-02)
-export const getEvidenceSchema = (t: Translator) =>
-  z
-    .object({
-      type: z.nativeEnum(EvidenceType),
-      title: z
-        .string()
-        .trim()
-        .min(1, t('evidenceTitle.required'))
-        .max(
-          ValidationRules.EVIDENCE_TITLE_MAX,
-          t('evidenceTitle.maxLength', { max: ValidationRules.EVIDENCE_TITLE_MAX }),
-        ),
-      url: z
-        .string()
-        .trim()
-        .max(
-          ValidationRules.EVIDENCE_URL_MAX,
-          t('url.maxLength', { max: ValidationRules.EVIDENCE_URL_MAX }),
-        )
-        .refine((value) => value === '' || isHttpUrl(value), { message: t('url.invalid') }),
-      occurred_on: z.string().min(1, t('occurredOn.required')),
-      summary: z
-        .string()
-        .max(
-          ValidationRules.EVIDENCE_SUMMARY_MAX,
-          t('summary.maxLength', { max: ValidationRules.EVIDENCE_SUMMARY_MAX }),
-        ),
-      is_public: z.boolean(),
-      skill_ids: z.array(z.number()).min(1, t('skillIds.required')),
-      tag_ids: z.array(z.number()),
-      media_ids: z
-        .array(z.number())
-        .max(
-          ValidationRules.EVIDENCE_FILES_MAX,
-          t('mediaIds.maxLength', { max: ValidationRules.EVIDENCE_FILES_MAX }),
-        ),
-    })
-    .refine((data) => data.url !== '' || data.media_ids.length > 0, {
-      message: t('url.linkOrFile'),
-      path: ['url'],
-    });
-
-export type EvidenceFormData = z.infer<ReturnType<typeof getEvidenceSchema>>;
-
-// Learning goal schema matching StoreLearningGoalRequest / UpdateLearningGoalRequest
-export const getLearningGoalSchema = (t: Translator) =>
-  z.object({
-    skill_id: z
-      .number({ message: t('skill.required') })
-      .int()
-      .positive(t('skill.required')),
-    target_level: z.nativeEnum(SkillLevel, { message: t('level.required') }),
-    target_date: z.string(),
-    status: z.nativeEnum(GoalStatus),
-    note: z
-      .string()
-      .max(
-        ValidationRules.GOAL_NOTE_MAX,
-        t('note.maxLength', { max: ValidationRules.GOAL_NOTE_MAX }),
-      ),
-  });
-
-export type LearningGoalFormData = z.infer<ReturnType<typeof getLearningGoalSchema>>;
