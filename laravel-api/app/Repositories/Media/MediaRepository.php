@@ -7,15 +7,21 @@ namespace App\Repositories\Media;
 use App\Constants\MediaConst;
 use App\Constants\Messages;
 use App\Enums\UploadStatus;
+use App\Models\Content\Article;
+use App\Models\Content\CategoryAttachment;
+use App\Models\Content\ContentCategory;
 use App\Models\Media\MediaMgmt;
 use App\Repositories\BaseRepository;
 use Carbon\CarbonInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\LazyCollection;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -30,19 +36,30 @@ class MediaRepository extends BaseRepository
         parent::__construct($model);
     }
 
+    /** Unaccented lower-case name: the expression of the `media_mgmt_name_trgm` index (SEARCH-01) */
+    private const NAME_TEXT = 'f_unaccent(lower(media_mgmt.original_name))';
+
     /**
-     * Direct children of a folder, folders first. Rows still uploading are not shown.
+     * Direct children of a folder, folders first. Rows still uploading are not shown, nor folders in $blocked.
      *
      * @param  array<string, mixed>  $payload
+     * @param  list<string>  $blocked  paths of locked folders the admin may not use (ADR-0017)
      * @return LengthAwarePaginator<int, MediaMgmt>
      */
-    public function list(string $folder, array $payload): LengthAwarePaginator
+    public function list(string $folder, array $payload, array $blocked = []): LengthAwarePaginator
     {
         $query = $this->query()->live()->where('upload_status', '<>', UploadStatus::UPLOADING->value)
-            ->select('media_mgmt.*')
-            ->with('evidence:id,title')
-            ->selectSub($this->attachedCount(), 'attached_count');
+            ->with([
+                'departments:id',
+                // "Used in" of the Files listing (ADR-0022); a category may attach one file twice
+                'attachedToCategories' => function (Relation $categories): void {
+                    /** @var BelongsToMany<ContentCategory, MediaMgmt> $categories */
+                    $categories->select(['content_category.id', 'content_category.name'])->distinct();
+                },
+                'embeddedInArticles:article.id,article.title',
+            ]);
         $this->whereChildOf($query, $folder);
+        $this->excludeFolders($query, $blocked);
 
         if (isset($payload['name'])) {
             $query->whereRaw('lower(original_name) like lower(?)', ['%'.$this->escapeLike($payload['name']).'%']);
@@ -55,18 +72,55 @@ class MediaRepository extends BaseRepository
     }
 
     /**
-     * Links to evidence of the row: of the file itself, or of the live files inside the folder
-     * (MEDIA-09). `\` escapes LIKE wildcards in the stored path, as escapeLike() does.
+     * Live files and folders for the admin search (SEARCH-01): every word inside the name, shortest
+     * names first; with $fuzzy the closest names by trigram word similarity instead (the caller sets
+     * `pg_trgm.word_similarity_threshold`). Unfinished uploads and everything in $blocked are left out.
+     *
+     * @param  list<string>  $words  letters and digits only, so nothing in them is special to LIKE
+     * @param  list<string>  $blocked  paths of locked folders the admin may not use (ADR-0017)
+     * @return Collection<int, MediaMgmt>
      */
-    private function attachedCount(): QueryBuilder
+    public function searchNames(array $words, bool $fuzzy, array $blocked, int $limit): Collection
     {
-        return DB::table('evidence_media')
-            ->join('media_mgmt as attached', 'attached.id', '=', 'evidence_media.media_id')
-            ->where('attached.is_delete', false)
-            ->where(fn (QueryBuilder $match) => $match
-                ->whereColumn('attached.id', 'media_mgmt.id')
-                ->orWhereRaw("attached.virtual_path like replace(replace(replace(media_mgmt.virtual_path, '\\', '\\\\'), '%', '\\%'), '_', '\\_') || '/%'"))
-            ->selectRaw('count(*)');
+        $query = $this->query()->live()->where('upload_status', UploadStatus::COMPLETED->value);
+        $this->excludeFolders($query, $blocked);
+
+        if ($fuzzy) {
+            $text = implode(' ', $words);
+            $query->whereRaw('f_unaccent(lower(?)) <% '.self::NAME_TEXT, [$text])
+                ->orderByRaw('f_unaccent(lower(?)) <<-> '.self::NAME_TEXT, [$text]);
+        } else {
+            foreach ($words as $word) {
+                $query->whereRaw(self::NAME_TEXT." like '%' || f_unaccent(lower(?)) || '%'", [$word]);
+            }
+            $query->orderByRaw('length(media_mgmt.original_name)')->orderBy('media_mgmt.original_name');
+        }
+
+        return $query->limit($limit)->get();
+    }
+
+    /**
+     * Paths of the locked folders (with a department_policy row) none of whose active departments the
+     * admin belongs to (ADR-0017). Deleted folders count too when $withDeleted, for the trash.
+     *
+     * @return list<string>
+     */
+    public function foldersLockedAgainst(int $adminId, bool $withDeleted = false): array
+    {
+        $memberOf = DB::table('admin_department')
+            ->join('department', 'department.id', '=', 'admin_department.department_id')
+            ->where('admin_department.admin_id', $adminId)
+            ->where('department.is_active', true)
+            ->select('admin_department.department_id');
+
+        return DB::table('department_policy')
+            ->join('media_mgmt', 'media_mgmt.id', '=', 'department_policy.media_id')
+            ->when(! $withDeleted, fn (QueryBuilder $q) => $q->where('media_mgmt.is_delete', false))
+            ->groupBy('media_mgmt.id', 'media_mgmt.virtual_path')
+            ->havingRaw('not bool_or(department_policy.department_id in ('.$memberOf->toSql().'))', $memberOf->getBindings())
+            ->pluck('media_mgmt.virtual_path')
+            ->map(strval(...))
+            ->all();
     }
 
     public function findLive(int $id): ?MediaMgmt
@@ -128,29 +182,93 @@ class MediaRepository extends BaseRepository
     }
 
     /**
-     * The ids among $ids that are available files (LEDGER-01: what an evidence may attach).
+     * Live completed files with one of $extensions and no width yet.
      *
-     * @param  list<int>  $ids
-     * @return list<int>
+     * @param  list<string>  $extensions
+     * @return LazyCollection<int, MediaMgmt>
      */
-    public function availableIds(array $ids): array
+    public function imagesWithoutSize(array $extensions): LazyCollection
     {
-        return $this->query()->available()->whereKey($ids)->pluck('id')->map(intval(...))->all();
+        return $this->query()->live()
+            ->where('is_file', true)
+            ->where('upload_status', UploadStatus::COMPLETED)
+            ->whereNull('width')
+            ->whereIn(DB::raw('lower(extension)'), $extensions)
+            ->lazyById();
     }
 
     /**
-     * The available file of an attachment (`evidence_media.public_id`) to public evidence of a public
-     * skill, the only files the public Skill Ledger serves (LEDGER-01); null otherwise.
+     * Live completed files with one of $extensions whose duration and thumbnail were never looked for.
+     *
+     * @param  list<string>  $extensions
+     * @return LazyCollection<int, MediaMgmt>
+     */
+    public function filesWithoutInfo(array $extensions): LazyCollection
+    {
+        return $this->query()->live()
+            ->where('is_file', true)
+            ->where('upload_status', UploadStatus::COMPLETED)
+            ->whereRaw('coalesce((metadata->>?)::boolean, false) = false', [MediaConst::META_INFO_READ])
+            ->whereIn(DB::raw('lower(extension)'), $extensions)
+            ->lazyById();
+    }
+
+    /**
+     * Stores what MediaInfoService found, without touching updated_at.
+     *
+     * @param  array<string, mixed>  $metadata  merged into the existing metadata
+     */
+    public function setInfo(MediaMgmt $file, ?int $duration, ?int $width, ?int $height, array $metadata): void
+    {
+        $values = ['metadata' => json_encode([...($file->metadata ?? []), ...$metadata], JSON_THROW_ON_ERROR)];
+        if ($duration !== null) {
+            $values['duration'] = $duration;
+        }
+        // An image's size comes from its header (MEDIA-10); ffprobe adds it for videos
+        if ($width !== null && $height !== null && $file->width === null) {
+            $values['width'] = $width;
+            $values['height'] = $height;
+        }
+        $this->query()->whereKey($file->id)->toBase()->update($values);
+    }
+
+    /** Sets the size without touching updated_at (it is when the file last changed, or was deleted). */
+    public function setImageSize(int $id, int $width, int $height): void
+    {
+        $this->query()->whereKey($id)->toBase()->update(['width' => $width, 'height' => $height]);
+    }
+
+    /**
+     * The ids among $ids that are available files (what an article or a category may attach, ADR-0022).
+     *
+     * @param  list<int>  $ids
+     * @param  list<string>  $blocked  paths of locked folders the admin may not use (ADR-0017)
+     * @return list<int>
+     */
+    public function availableIds(array $ids, array $blocked = []): array
+    {
+        $query = $this->query()->available()->whereKey($ids);
+        $this->excludeFolders($query, $blocked);
+
+        return $query->pluck('id')->map(intval(...))->all();
+    }
+
+    /**
+     * The available file behind a public key of the public site (ADR-0022): an attachment of a
+     * category the site shows, or a file embedded in an article it shows; null otherwise.
      */
     public function publicFile(string $key): ?MediaMgmt
     {
-        return $this->query()->available()
-            ->whereHas('evidence', fn ($evidence) => $evidence
-                ->where('evidence_media.public_id', $key)
-                ->where('evidence.is_public', true)
-                ->whereNull('evidence.unpublished_at')
-                ->whereHas('skills', fn ($skills) => $skills->where('skill.is_public', true)))
-            ->first();
+        $mediaId = CategoryAttachment::query()
+            ->where('public_id', $key)
+            ->whereHas('category', fn (Builder $category) => $category->visible())
+            ->value('media_id')
+            ?? DB::table('article_media')
+                ->where('public_id', $key)
+                ->whereIn('article_id', Article::query()->visible()->select('article.id'))
+                ->value('media_id');
+
+        return $mediaId === null ? null : $this->query()->available()->find($mediaId);
     }
 
     /**
@@ -195,11 +313,13 @@ class MediaRepository extends BaseRepository
      * row is never changed again, so `updated_at` is the deletion time and `updated_by` who deleted it.
      *
      * @param  array<string, mixed>  $payload
+     * @param  list<string>  $blocked  paths of locked folders the admin may not use (ADR-0017)
      * @return LengthAwarePaginator<int, MediaMgmt>
      */
-    public function trash(CarbonInterface $since, array $payload): LengthAwarePaginator
+    public function trash(CarbonInterface $since, array $payload, array $blocked = []): LengthAwarePaginator
     {
         $query = $this->trashQuery($since)->with('updater:id,user_name');
+        $this->excludeFolders($query, $blocked);
         if (isset($payload['name'])) {
             $query->whereRaw('lower(original_name) like lower(?)', ['%'.$this->escapeLike($payload['name']).'%']);
         }
@@ -212,11 +332,15 @@ class MediaRepository extends BaseRepository
      * Trash rows among $ids, or every trash row when $ids is null.
      *
      * @param  list<int>|null  $ids
+     * @param  list<string>  $blocked  paths of locked folders the admin may not use (ADR-0017)
      * @return Collection<int, MediaMgmt>
      */
-    public function inTrash(CarbonInterface $since, ?array $ids = null): Collection
+    public function inTrash(CarbonInterface $since, ?array $ids = null, array $blocked = []): Collection
     {
-        return $this->trashQuery($since)->when($ids !== null, fn (Builder $q) => $q->whereKey($ids))->get();
+        $query = $this->trashQuery($since)->when($ids !== null, fn (Builder $q) => $q->whereKey($ids));
+        $this->excludeFolders($query, $blocked);
+
+        return $query->get();
     }
 
     /**
@@ -284,9 +408,17 @@ class MediaRepository extends BaseRepository
             ->where('virtual_path', 'not like', $prefix.MediaConst::PATH_SEPARATOR.'%'.MediaConst::PATH_SEPARATOR.'%');
     }
 
-    /** `%`, `_` and `\` in a name are literal in LIKE patterns (PostgreSQL's default escape is `\`). */
-    private function escapeLike(string $value): string
+    /**
+     * Leaves out the folders in $folders and everything below them.
+     *
+     * @param  Builder<MediaMgmt>  $query
+     * @param  list<string>  $folders
+     */
+    private function excludeFolders(Builder $query, array $folders): void
     {
-        return str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $value);
+        foreach ($folders as $folder) {
+            $query->where('media_mgmt.virtual_path', '<>', $folder)
+                ->where('media_mgmt.virtual_path', 'not like', $this->escapeLike($folder).MediaConst::PATH_SEPARATOR.'%');
+        }
     }
 }

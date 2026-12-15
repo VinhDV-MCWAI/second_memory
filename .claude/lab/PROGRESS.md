@@ -1,119 +1,68 @@
 # Nhật ký tiến độ
 
-Đọc file này đầu tiên khi bắt đầu một phiên làm việc mới. Nhật ký giai đoạn trước (Engineering Lab): [docs/archive/engineering-lab/lab/PROGRESS.md](../../docs/archive/engineering-lab/lab/PROGRESS.md).
+Đọc file này đầu tiên khi bắt đầu một phiên làm việc mới. Việc đã xong gom theo tính năng: [docs/plan/05-done.md](../../docs/plan/05-done.md). Nhật ký đầy đủ trước khi rút gọn (2026-10-17): `git log -p -- .claude/lab/PROGRESS.md`.
 
 ## Trạng thái hiện tại
 
 | | |
 |---|---|
-| Giai đoạn đang làm | 6. Nâng cấp trên dev (bản demo prod-like để sau) |
+| Giai đoạn đang làm | Chưa có. Đã xong 2026-10-26: **10. Trang tài liệu kinh nghiệm** ([REQ-005](../../docs/requirements/REQ-005-trang-tai-lieu-kinh-nghiem.md)) và **11. Trang chủ tóm tắt và trang đọc 4 cột** ([REQ-006](../../docs/requirements/REQ-006-trang-chu-va-trang-doc.md)): chủ dự án thử 13 bước trên trình duyệt, đạt; tag `v3.0.0` trên máy ([ghi chú phát hành](../../docs/releases/v3.0.0.md)). 8. Luyện quy trình: `v2.2.0`, `v2.3.0` đã gắn tag |
 | Branch | `feature/p3-ledger-api` (đổi branch khi chủ dự án yêu cầu) |
-| Môi trường | Chỉ dev (`make up`, http://localhost:81). Bản demo prod-like đã tắt container ngày 2026-10-15 (không việc nào dùng); staging, production thật, đo tải: tạm dừng |
-| CI/CD | Chỉ chạy trên máy: `make ci`, `make cd`. **Trên GitHub/GitLab đang TẮT chạy tự động** (push không chạy gì); cách bật lại: [ci/README.md](../../ci/README.md) |
-| Việc tiếp theo | Bảng việc không còn việc nhận được (LEDGER-01, MEDIA-08, MEDIA-09, API-01, LEDGER-02 xong 2026-10-15). Hỏi chủ dự án, gợi ý ở mục "Next step" cuối file |
-| Tạm dừng | Mọi việc về **đăng nhập và phân quyền** (AUTH-04, AUTH-05, các mục "Nâng cấp để dành" trong [dang-nhap.md](../../docs/features/dang-nhap.md), loại quyền mới, người dùng cuối, phòng ban, chính sách): không đề xuất, không nhận, kể cả việc mới, **chỉ làm khi chủ dự án yêu cầu** (quyết 2026-10-14, thêm phân quyền 2026-10-15) |
-| Dọn dẹp | Mỗi việc xong phải dọn theo mục "Dọn dẹp khi xong việc" trong [01-goals-and-workflow.md](../../docs/plan/01-goals-and-workflow.md) (`make clean` + xóa code chết, dữ liệu thử) |
+| Môi trường | Chỉ dev (`make up`): trang public http://localhost:81/, trang quản trị http://localhost:81/admin (từ 2026-10-19). Bản demo prod-like không còn (Terraform state rỗng, kiểm tra 2026-10-17); staging, production thật, đo tải: tạm dừng |
+| CI/CD | Chỉ chạy trên máy: `make ci`, `make cd`. **Trên GitHub/GitLab đang TẮT chạy tự động**; cách bật lại: [ci/README.md](../../ci/README.md) |
+| Việc tiếp theo | Hướng **A: chủ dự án viết nội dung thật** (chủ dự án chọn 2026-10-26): Claude viết đề xuất, chủ dự án xác nhận rồi mới làm. Sau đó các mục trong bảng "Sau cùng" của [02-roadmap.md](../../docs/plan/02-roadmap.md), mỗi mục bắt đầu bằng đề xuất. CI/CD tự động: bỏ qua (chủ dự án nhắc lại 2026-10-26). Chủ dự án sẽ tự gom commit, push và merge |
+| Tạm dừng | Mọi việc **mới** về đăng nhập và phân quyền (các mục "Nâng cấp để dành" trong [dang-nhap.md](../../docs/features/dang-nhap.md), loại quyền mới, khóa phòng ban ngoài Files): chỉ làm khi chủ dự án yêu cầu. Tài khoản người dùng cuối đã làm theo yêu cầu (ADR-0020) |
+| Dọn dẹp | Mỗi việc xong phải dọn theo [.claude/rules/cleanup.md](../rules/cleanup.md) và [docs/runbooks/don-dep.md](../../docs/runbooks/don-dep.md). Rác trong bảng "Được xóa không cần hỏi" của don-dep.md: xóa luôn, không hỏi |
 
 ## Việc chủ dự án phải tự làm
 
 Claude không có quyền làm những việc này:
 
 1. Push branch và tag lên GitHub, tạo pull request.
-2. Chạy `make tf-apply` lần đầu (Terraform), nhưng việc này đang tạm dừng.
-3. Cài rclone và lên lịch sao lưu định kỳ, xem [backup-restore.md](../../docs/runbooks/backup-restore.md).
+2. Cài rclone và lên lịch sao lưu định kỳ, xem [backup-restore.md](../../docs/runbooks/backup-restore.md).
 
 ## Việc tồn đọng
 
-Cập nhật 2026-10-15 cuối ngày (kiểm tra lại sau khi chủ dự án dọn tay). Mỗi dòng là thứ còn mở, chưa thành việc trên bảng.
+Cập nhật 2026-10-19. Mỗi dòng là thứ còn mở, chưa thành việc trên bảng.
 
 | # | Việc | Chi tiết | Ai làm |
 |---|---|---|---|
-| 1 | Push code | Branch `feature/p3-ledger-api` đang đi trước `origin` 129 commit (từ AUTH-03 tới LEDGER-02; đếm bằng `git log origin/feature/p3-ledger-api..HEAD`) | Chủ dự án |
-| 2 | `.claude/settings.json` có thay đổi chưa commit | Thêm quyền `Write/Edit(.claude/**)`, `Edit(CLAUDE.md)`, `Bash(git rm:*)`. Không phải do các phiên Claude gần đây làm; Claude không động vào. Chủ dự án quyết commit hay bỏ | Chủ dự án |
-| 4 | Bản demo prod-like chưa xóa hẳn | Kiểm tra cuối ngày 2026-10-15: vẫn còn 12 container và 3 ổ `sm-prod-like-*` (đang tắt), dù chủ dự án đã chạy xóa. Xóa hẳn: `make tf-destroy` rồi gõ `yes`; hoặc tay: `docker rm $(docker ps -aq -f name=sm-prod-like)` và `docker volume rm sm-prod-like-postgres sm-prod-like-redis sm-prod-like-minio`. Kiểm tra: `docker ps -a | grep sm-prod-like` | Chủ dự án |
-| 5 | Ý tưởng tiếp (chưa làm) | Lọc danh sách bằng chứng theo file (bấm số ở cột Evidence của Files để mở các bằng chứng dùng file đó); test trình duyệt (e2e) cho đính kèm file | Chờ chủ dự án |
-| 6 | Tiếp tục upload dở từ máy khác không kiểm tra được "đúng file" | Trình duyệt chỉ nhớ thời điểm sửa file trên máy đã bắt đầu upload; máy khác chỉ so tên + dung lượng | Chấp nhận, ghi trong [quan-ly-file.md](../../docs/features/quan-ly-file.md) |
-| 8 | Việc để sau theo quyết định chủ dự án | Người dùng cuối, phòng ban (USER-02, USER-03, ADR-0015); dữ liệu mẫu + HTTPS cho bản demo (DEMO-01, DEMO-02) | Chờ chủ dự án |
+| 1 | Push code và tag | Đã push và merge tới bằng chứng chỉ có file (2026-10-15). Branch trên GitHub đã bị xóa sau merge; hơn 100 commit từ đó tới nay và các tag `v2.2.0`, `v2.3.0`, `v3.0.0` chỉ có trên máy. Chủ dự án sẽ gom commit và merge sau (2026-10-19) | Chủ dự án |
+| 3 | Tiếp tục upload dở từ máy khác không kiểm tra được "đúng file" | Máy khác chỉ so tên + dung lượng | Chấp nhận, ghi trong [quan-ly-file.md](../../docs/features/quan-ly-file.md) |
+| 4 | Việc để sau | Dữ liệu mẫu + HTTPS cho bản demo (DEMO-01, DEMO-02) | Chờ chủ dự án |
+| 5 | Gợi ý chưa đề xuất | Khóa phòng ban mới áp dụng cho Files; bằng chứng, kỹ năng chưa bị chặn theo phòng ban | Chờ chủ dự án |
 
 ## Lưu ý môi trường
 
 Xem [docs/dev-guide.md](../../docs/dev-guide.md) mục 6 "Các lỗi hay gặp". Thêm lỗi mới vào đó, không ghi ở đây.
 
+- Sau khi đổi Dockerfile PHP: `make up` (tải ffmpeg lần đầu mất khoảng 20 phút trên mạng chậm). Sau khi đổi code việc nền: `make workers-restart`.
+- Thêm API Files mới thì phải chặn qua `App\Services\Media\FolderAccess` và thêm test vào `FolderPolicyApiTest`.
+- `e2e/run.sh` tạo tài khoản phụ `e2e_member`, `e2e_outsider`, phòng ban `E2E …` người dùng cuối `e2e-…` và danh mục `E2E …` (kèm bài viết), chạy xong tự xóa / tắt.
+- Sau khi máy hoặc Docker Desktop khởi động lại, nhiều container có thể dừng với mã 127: `docker ps -a` để thấy, `docker compose -f docker/docker-compose.yml up -d` để bật lại (2026-10-19).
+
 ## Log
 
-Mỗi dòng do `scripts/lane.sh done` tự thêm. Không sửa tay.
+Mỗi dòng do `scripts/lane.sh done` tự thêm; ghi chú khi xong việc tối đa 1–2 câu (commit, kết quả, đã dọn gì). Không sửa tay. Chỉ giữ khoảng 10 dòng gần nhất; dòng cũ hơn gom theo tính năng trong [05-done.md](../../docs/plan/05-done.md), bản đầy đủ: `git log -p -- .claude/lab/PROGRESS.md` (rút gọn lần cuối 2026-10-27).
 
-- 2026-10-09 — [lane main] NEN-01 done: docs/dev-guide.md
-- 2026-10-09 — [lane main] NEN-02 done: kế hoạch mới trong docs/plan/, ADR-0012, kế hoạch cũ chuyển vào docs/archive/engineering-lab/
+- 2026-10-09…25 — Đã gom vào [05-done.md](../../docs/plan/05-done.md): dọn nền, phân quyền động, Files và việc nền, CI/CD trên máy, đăng nhập, phòng ban, trang public Astro, người dùng cuối, nội dung public, sổ tay quy trình, vận hành, giai đoạn 10 (trang tài liệu kinh nghiệm), nhập từ Obsidian, `v2.2.0`, `v2.3.0`
+- 2026-10-25 — [lane main] READ-02 done: a9101091, fc6d8d81 — DB và API cho lượt xem, ☆ danh mục, 🔖 nhớ mục đang đọc
+- 2026-10-25 — [lane main] READ-03 done: c02fd6bb — trang chủ tóm tắt: ô tìm, thẻ danh mục, tab bài
+- 2026-10-25 — [lane main] READ-04 done: c5fc99b1, 77ee06cb — trang đọc 4 cột cho /categories và /articles
+- 2026-10-26 — [lane main] READ-05 done: 2d4ef6cd — trang tìm kiếm một danh sách có nhãn, từ khóa tô đậm
+- 2026-10-26 — [lane main] READ-06 done: b7772abb, f3baded8, 697f127c, e0d7b128 — test trình duyệt cho trang đọc
+- 2026-10-26 — [lane main] READ-07 done: 5f8255ca, 4362d930 — header cố định một ô tìm, chỉnh cột và thanh cuộn theo góp ý
+- 2026-10-26 — [lane main] KB-08 done: 3828de7f, ddd30644, tag v3.0.0 — chủ dự án thử 13 bước trên trình duyệt, đạt; tag trên máy
+- 2026-10-26 — [lane main] OPS-05 done: 88bf8c5e, 65fa3957, 2605ce66 — Postgres, Redis hỏng sau khởi động lại vì gắn cấu hình từ máy; sửa: chép cấu hình vào image
+- 2026-10-26 — [lane main] CONTENT-01 done: daf68edd — sao lưu, xóa dữ liệu thử qua service của ứng dụng; vault 84 ghi chú, chưa ghi chú nào `publish: true`
 
-- 2026-10-13 — [lane main] NEN-03 done: 42ce9580, 774c59da — setup-env.sh chuyển vào scripts/, xóa start.sh, sửa mọi chỗ nhắc tới
+- 2026-10-27 — [lane main] DOCS-01 done: 3f9dbb10, 4e4f80b8 — nhật ký tiến độ 51,6 → 7,3 KB, việc cũ gom vào 05-done; bảng việc gì mở file nào trong CLAUDE.md; Playbook: chưa có .me/ thì hỏi một câu
 
-- 2026-10-13 — [lane main] NEN-04 done: 78462665, e4743898 — docs/ còn plan, adr, releases, runbooks, architecture; tài liệu Engineering Lab vào archive; mục lục tiếng Việt
-
-- 2026-10-13 — [lane main] NEN-05 done: 982773ee — docs/features/: 7 file mô tả tính năng + mục lục; docs/README.md trỏ tới
-
-- 2026-10-13 — [lane main] NEN-06 done: d0e0895f — bỏ 3 vai giả lập và skill lane (gộp vào lab-task), rules + CLAUDE.md theo cách làm một branch
-
-- 2026-10-13 — [lane main] NEN-07 done: 31dfab61, bb6fe637, 300cd787 — make seed: tài khoản chỉ xem viewer + 5 skill, 6 bằng chứng, 4 mục tiêu, 5 nhãn; chạy lại không trùng
-
-- 2026-10-13 — [lane main] QUYEN-01 done: 4dc16a4b — ADR-0013: phân quyền động bằng spatie, chọn phương án A (gom theo tên quyền, Chủ toàn quyền, nhiều vai trò)
-
-- 2026-10-13 — [lane main] QUYEN-02 done: 82e2290a, df35bb8a, b8df0fda, bed9905a — mỗi API quản trị là một quyền, kiểm tra mỗi request, vai trò Chủ/Chỉ xem chuyển vào DB, make permissions; 176 test pass
-
-- 2026-10-13 — [lane main] QUYEN-03 done: 8e6bb0fd — API vai trò (thêm/sửa/xóa, quyền), danh sách quyền theo chức năng, admin nhận role_ids, bỏ cột role, me trả permissions; make verify pass
-
-- 2026-10-13 — [lane main] QUYEN-04 done: 83e45637, 8dc53eb3 — màn hình Vai trò + ma trận quyền, menu và nút ẩn theo quyền; 79 test FE, 2 e2e, make verify pass
-
-- 2026-10-13 — [lane main] MEDIA-01 done: ee2a34b6, 072dbf3f — ADR-0014: upload thẳng trình duyệt → kho chính MinIO, việc nền + Reverb báo kết quả (dùng chung), tắt đọc công khai; thêm việc NEN-08
-
-- 2026-10-13 — [lane main] MEDIA-02 done: e511b8b9, 0c0a42a7, 5a247218 — API quản lý file: thư mục, upload ≤100 MB bằng link ký tạm qua nginx, tải về, đổi tên/di chuyển, xóa; tắt đọc công khai MinIO; make verify pass, chạy thật qua localhost:81
-
-- 2026-10-13 — [lane main] NEN-08 done: b306b727, 028c0b64, fe24c599, 14fc3604 — hàng đợi Redis + 3 container (việc nền, hẹn giờ, Reverb), kênh riêng mỗi người, sự kiện dùng chung, chống lỡ thông báo, nút thử ở Dashboard; make verify + 3 e2e pass
-
-- 2026-10-13 — [lane main] MEDIA-03 done: 63219762, b724bd5f, 8e548c11 — upload file lớn chia phần (tới 10 GB, 4 phần song song, thử lại), việc nền ghép + kiểm tra, báo kết quả tức thì, dọn upload treo mỗi giờ; thử thật file 3 GiB khớp SHA-256; make verify pass
-
-- 2026-10-14 — [lane main] MEDIA-04 done: 6db22c3b, 7e261a3a, 73213bd9 — màn hình Files: thư mục, kéo-thả upload có %, hủy, tải về, đổi tên, di chuyển, xóa, tự làm mới khi việc nền báo xong; make verify + 4 e2e pass (file 120 MB)
-
-- 2026-10-14 — [lane main] USER-01 done: a9f776c2 — chủ dự án quyết để sau cả người dùng cuối, phòng ban, chính sách (ADR-0015); phạm vi hiện tại chỉ phân quyền theo vai trò
-
-- 2026-10-14 — [lane main] CI-01 done: 031c489f — ADR-0016: CI gộp vào ci/, container riêng, make ci song song make verify, bỏ deploy blue-green hỏng, build image ở ci/build.sh
-
-- 2026-10-14 — [lane main] CI-02 done: 54776ac9…0a6f319a — make ci chạy trên máy: 203 test backend, 105 test giao diện, 63 test importer, build 3 image; chạy trên GitHub để sau (chủ dự án quyết 2026-10-14)
-
-- 2026-10-14 — [lane main] CD-01 done: 39e7c75d…044bd903 — make cd: kiểm tra → build 4 image → Terraform prod-like (MinIO, việc nền, Reverb, root) → 4 test trình duyệt pass trên http://localhost:9443; sửa tên cookie phiên
-
-- 2026-10-14 — [lane main] CI-03 done: 044bd903 — GitHub/GitLab không chạy gì khi push/PR (chỉ chạy tay), hướng dẫn bật lại trong ci/README.md; cleanup-branch và Dependabot giữ nguyên
-
-- 2026-10-14 — [lane main] AUTH-01 done: bdff0fd3, 4eed314b — đổi mật khẩu thì thiết bị khác bị đăng xuất, thiết bị đang dùng giữ phiên (sửa lỗi tự đăng xuất chính mình + lỗi 500 khi mật khẩu null); 86 test + chạy thật trên dev
-
-- 2026-10-14 — [lane main] AUTH-02 done: 52599bf8 — quyền trên giao diện tự lấy lại khi quay lại tab và khi gặp 403 (tối đa 5 giây/lần); 109 test giao diện, lint, typecheck pass
-
-- 2026-10-14 — [lane main] LOG-01 done: 7a2f444f, c68bf280 — màn hình Nhật ký thay đổi (lọc loại, việc, người làm, ngày; phân trang; xem ô cũ → mới); sửa lọc ngày đọc nhầm tháng/ngày (500 hoặc lọc sai); 207 test backend, 112 test giao diện
-
-- 2026-10-14 — [lane main] AUTH-03 done: 26990056, 5a1df46a — một IP sai 30 lần (mọi tên) bị khóa 15 phút, đăng nhập đúng không xóa bộ đếm IP; 209 test backend, Pint, Larastan pass
-
-- 2026-10-14 — [lane main] MEDIA-05 done: ae7756ce, 2498e113, 8592643e — file lớn bỏ dở (tải lại trang, mất mạng) hiện ở khung Unfinished uploads, chọn lại đúng file thì chỉ gửi phần thiếu; 212 test backend, 117 test giao diện, 5 e2e pass (thử thật trên MinIO)
-
-- 2026-10-14 — [lane main] MEDIA-06 done: c1576e84, 7223bbf9, d04cc1c3, db7901a7 — xem trước ảnh, PDF, video, nhạc, file chữ (không xem trước html/svg vì chạy được code); sửa lỗi upload hỏng một phần vẫn gửi tiếp phần khác; 213 test backend, 119 test giao diện, 6 e2e pass
-
-- 2026-10-15 — [lane main] MEDIA-07 done: 4477b392, 6f33250f, a8358b0e, 74c7e76f, 3a40cd79 — thùng rác file 30 ngày: khôi phục (tự tạo lại thư mục, trùng tên thì thêm (restored)), xóa vĩnh viễn, dọn thùng rác; sửa luật MinIO giữ file đã xóa mãi mãi; 219 test backend, 123 test giao diện, 7 e2e pass
-
-- 2026-10-15 — [lane main] LEDGER-01 done: 6b0b4517, ae3c23df, 6fd32a3d, 48991162 — bằng chứng gắn tới 10 file từ Files (chọn hoặc upload trong hộp thoại, đổi thứ tự, file đã xóa vẫn giữ và đánh dấu); trang public hiện file, link mã ngẫu nhiên xin link tạm mỗi lần bấm; make verify pass (227 backend, 126 giao diện, 63 importer), thử thật trên dev
-
-- 2026-10-15 — [lane main] MEDIA-08 done: aa3d7fea, 35048bd0 — media:prune-trash chạy 0 giờ mỗi ngày, xóa hẳn dòng đã xóa quá 30 ngày (file, thư mục, upload hỏng) và liên kết với bằng chứng, ghi purged; 12 test pass, Larastan sạch
-
-- 2026-10-15 — [lane main] MEDIA-09 done: ca08a0c0, 17718479 — cột Evidence ở Files (số liên kết, tên bằng chứng; thư mục đếm file bên trong), cảnh báo khi xóa; 36 test backend, 127 test giao diện pass
-
-- 2026-10-15 — [lane main] API-01 done: cb058a5c — parts của media/multipart/resume giờ là danh sách không null trong openapi.json, bỏ đoạn vá ?? [] ở bộ upload; 9 test backend, 22 test giao diện pass
-
-- 2026-10-15 — [lane main] LEDGER-02 done: 8abe344c, 01b15e55, 71bdeb7b — bằng chứng cần link hoặc ít nhất một file; không link thì tiêu đề là chữ thường ở quản trị và trang public; nhập Obsidian không đổi; make verify pass (231 backend, 128 giao diện, 63 importer), thử thật trên dev
+- 2026-12-04 — [lane main] DOCS-02 done: 7a32bfad — 12 README viết lại tiếng Anh, ngắn, đúng code hiện tại (bỏ Skill Ledger, link archive, dòng song ngữ)
 
 ## Next step
 
-Cập nhật 2026-10-15 cuối ngày.
-
-1. Đầu phiên: `scripts/lane.sh status` (không còn việc nhận được) và xem "Việc tồn đọng" ở trên: mục 1 (push), 2 (`.claude/settings.json`), 4 (bản demo còn sót) là việc của chủ dự án; nhắc nếu vẫn còn.
-2. Đăng nhập, phân quyền, người dùng cuối, phòng ban: **tạm dừng, chỉ làm khi chủ dự án yêu cầu** (không đề xuất). Bản demo prod-like: không làm.
-3. Hỏi chủ dự án việc tiếp theo; gợi ý ở "Việc tồn đọng" mục 5 (lọc bằng chứng theo file từ màn hình Files; test trình duyệt cho đính kèm file).
-4. Việc mới: thêm bằng `scripts/lane.sh add main <mã> …`, nhận bằng `claim`, xong thì dọn dẹp (`make clean`, xóa dữ liệu thử) rồi `done`.
-5. `make verify` gần nhất: 2026-10-15 sau LEDGER-02, pass (231 test backend, 128 giao diện, 63 importer). Cây làm việc sạch trừ `.claude/settings.json`.
+1. Đầu phiên: đọc file này, rồi `scripts/lane.sh status`. Bảng việc chỉ còn các việc "để sau" theo quyết định chủ dự án.
+2. Chủ dự án sẽ tự gom commit và merge ("Việc tồn đọng" mục 1): không nhắc lại.
+3. Việc lớn đi theo [sổ tay quy trình](../../docs/handbook/README.md). Nhập ảnh / file Obsidian (CONTENT-02) đã duyệt thiết kế, chờ có bài thật nhúng ảnh ([REQ-007](../../docs/requirements/REQ-007-nhap-anh-file-obsidian.md)).
+4. `.claude/settings.json` còn 2 dòng quyền cho `ml-nextjs-docs` (container đã xóa): vô hại, chủ dự án tự xóa nếu muốn.

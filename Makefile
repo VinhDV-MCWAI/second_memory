@@ -7,7 +7,7 @@ SHELL := /usr/bin/env bash
 COMPOSE := docker compose -f docker/docker-compose.yml
 PHP     := docker exec ml-php
 FE      := docker exec ml-nextjs
-DOCS    := docker exec ml-nextjs-docs
+SITE    := docker exec ml-public-site
 IMPORTER_DIR := tools/ledger-importer
 
 ##@ Environment
@@ -17,13 +17,25 @@ setup: ## Generate docker/.env and app env files (idempotent)
 	bash scripts/setup-env.sh
 
 .PHONY: up
-up: ## Start the whole stack (generates env on first run)
+up: ## Build and start the whole stack (first run, or after a Dockerfile / lockfile change; generates env on first run)
 	@[ -f docker/.env ] || $(MAKE) setup
 	$(COMPOSE) up -d --build --renew-anon-volumes
+	@# --renew-anon-volumes leaves the old node_modules volumes behind; named volumes (dev data) are never touched
+	@docker volume prune -f >/dev/null
+
+.PHONY: start
+start: ## Daily start: no rebuild, reuses the containers (make up after a Dockerfile / lockfile change)
+	@[ -f docker/.env ] || $(MAKE) setup
+	$(COMPOSE) up -d
+
+.PHONY: stop
+stop: ## Daily stop: keeps containers and volumes, so `make start` is quick
+	$(COMPOSE) stop
 
 .PHONY: down
-down: ## Stop the stack (keeps volumes)
+down: ## Stop and remove the containers (keeps dev data in the named volumes)
 	$(COMPOSE) down
+	@docker volume prune -f >/dev/null
 
 .PHONY: restart
 restart: ## Recreate containers and rebuild images (picks up env changes)
@@ -49,6 +61,16 @@ sh: ## Shell into a container (make sh s=ml-php)
 clean: ## Remove leftovers after a task: Docker garbage, old production images, test output (keeps dev data)
 	bash scripts/clean.sh
 
+.PHONY: watch-on watch-off watch-status
+watch-on: ## Windows alerts every minute: a container down or unhealthy, a job waiting too long, new failed jobs
+	bash scripts/health-watch.sh install
+
+watch-off: ## Stop the alerts and remove their state
+	bash scripts/health-watch.sh uninstall
+
+watch-status: ## Alert timer state, current problems and the last alerts
+	bash scripts/health-watch.sh status
+
 ##@ Backend (laravel-api)
 
 .PHONY: test
@@ -68,12 +90,15 @@ analyse: ## Static analysis (Larastan)
 	$(PHP) composer analyse
 
 .PHONY: openapi
-openapi: ## Regenerate laravel-api/openapi.json and the admin FE types (commit both; CI checks them)
+openapi: ## Regenerate laravel-api/openapi.json and the API types of both apps (commit them; CI checks them)
 	$(PHP) php artisan scramble:export
-	@# The FE container only mounts nextjs-fe; copy the spec to where `gen:api` looks for it
+	@# Each FE container only mounts its own app; copy the spec to where `gen:api` looks for it
 	$(FE) mkdir -p /repo/laravel-api
 	docker cp laravel-api/openapi.json ml-nextjs:/repo/laravel-api/openapi.json
 	$(FE) sh -c 'pnpm gen:api && chown $(shell id -u):$(shell id -g) src/shared/types/openapi.d.ts'
+	$(SITE) mkdir -p /repo/laravel-api
+	docker cp laravel-api/openapi.json ml-public-site:/repo/laravel-api/openapi.json
+	$(SITE) pnpm gen:api
 
 .PHONY: rector
 rector: ## Preview automated refactors (dry run)
@@ -89,7 +114,7 @@ permissions: ## Register new admin API routes as permissions, in the dev and tes
 	docker exec -e DB_DATABASE=testing ml-php php artisan permission:sync-routes
 
 .PHONY: seed
-seed: ## Add the root owner, the viewer account and sample Skill Ledger data (idempotent, keeps existing rows)
+seed: ## Add the root owner, the viewer account, sample Skill Ledger data and sample categories + articles (idempotent, keeps existing rows)
 	$(PHP) php artisan db:seed
 
 .PHONY: fresh
@@ -100,14 +125,13 @@ fresh: ## DROP all dev tables, re-migrate and seed (asks first)
 ##@ Frontend
 
 .PHONY: fe-lint
-fe-lint: ## Lint both Next.js apps
+fe-lint: ## Lint the admin app (the public site is checked by `astro check` in fe-typecheck)
 	$(FE) pnpm lint
-	$(DOCS) pnpm lint
 
 .PHONY: fe-typecheck
-fe-typecheck: ## Type-check both Next.js apps
+fe-typecheck: ## Type-check the admin app and the public site (astro check)
 	$(FE) pnpm typecheck
-	$(DOCS) pnpm typecheck
+	$(SITE) pnpm typecheck
 
 .PHONY: fe-test
 fe-test: ## Run admin FE unit tests
@@ -118,9 +142,9 @@ e2e: ## Critical-journey E2E (Playwright) against the running stack; see e2e/run
 	bash e2e/run.sh $(or $(env),dev)
 
 .PHONY: fe-format
-fe-format: ## Format both Next.js apps (Prettier)
+fe-format: ## Format both FE apps (Prettier)
 	$(FE) pnpm format
-	$(DOCS) pnpm format
+	$(SITE) pnpm format
 
 ##@ Quality gates
 
@@ -132,12 +156,12 @@ lint: ## All linters/format checks (backend + frontend)
 	$(PHP) composer lint
 	$(MAKE) fe-lint
 	$(FE) pnpm format:check
-	$(DOCS) pnpm format:check
+	$(SITE) pnpm format:check
 	$(MAKE) importer-lint
 
 .PHONY: openapi-check
 openapi-check: openapi ## Fail if openapi.json or the FE types were stale (make ci runs the same check)
-	git diff --exit-code -- laravel-api/openapi.json nextjs-fe/src/shared/types/openapi.d.ts || { echo "OpenAPI spec or FE types were stale: review and commit the regenerated files"; exit 1; }
+	git diff --exit-code -- laravel-api/openapi.json nextjs-fe/src/shared/types/openapi.d.ts public-site/src/types/openapi.d.ts || { echo "OpenAPI spec or FE types were stale: review and commit the regenerated files"; exit 1; }
 
 .PHONY: verify
 verify: lint analyse openapi-check fe-typecheck test-ci fe-test importer-test ## Quick gate in the dev containers (includes uncommitted changes)
@@ -165,11 +189,11 @@ importer-test: importer-dev-image ## Importer: pytest (API mocked)
 	docker run --rm ledger-importer-dev pytest -p no:cacheprovider
 
 .PHONY: import
-import: ## Import published Obsidian notes (make import vault=<path> [dry=1]; needs LEDGER_API_TOKEN)
+import: ## Import published Obsidian notes as articles (make import vault=<path> [dry=1]; needs LEDGER_API_TOKEN)
 	@test -d "$(vault)" || { echo "usage: make import vault=<path to the vault> [dry=1]"; exit 2; }
 	docker build -q -t ledger-importer $(IMPORTER_DIR) >/dev/null
 	docker run --rm --network ml_network -v "$(abspath $(vault)):/vault:ro" \
-		-e LEDGER_API_TOKEN -e LEDGER_API_URL -e LEDGER_NOTE_BASE_URL \
+		-e LEDGER_API_TOKEN -e LEDGER_API_URL \
 		ledger-importer $(if $(dry),--dry-run)
 
 ##@ Data

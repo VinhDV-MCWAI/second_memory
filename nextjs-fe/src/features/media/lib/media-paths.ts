@@ -1,8 +1,17 @@
+import { ADMIN_ROUTES } from '@/shared/config';
+
 /** Virtual paths of the file manager (ADR-0014): `/` is the root, `/Docs/report.pdf` a file in Docs. */
 export const ROOT = '/';
 
 export function joinPath(folder: string, name: string): string {
   return `${folder === ROOT ? '' : folder}/${name}`;
+}
+
+/** The Files screen opened on a folder. */
+export function filesHref(folder: string): string {
+  return folder === ROOT
+    ? ADMIN_ROUTES.FILES
+    : `${ADMIN_ROUTES.FILES}?folder=${encodeURIComponent(folder)}`;
 }
 
 export function parentOf(path: string): string {
@@ -27,4 +36,30 @@ export function formatBytes(bytes: number | null | undefined): string {
     unit++;
   }
   return `${unit === 0 ? value : value.toFixed(value < 10 ? 1 : 0)} ${UNITS[unit]}`;
+}
+
+/** A length in seconds as `m:ss`, or `h:mm:ss` from an hour on. */
+export function formatDuration(seconds: number): string {
+  const pad = (value: number) => String(value).padStart(2, '0');
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const rest = seconds % 60;
+  return hours > 0 ? `${hours}:${pad(minutes)}:${pad(rest)}` : `${minutes}:${pad(rest)}`;
+}
+
+/**
+ * Size of a file for the Files screen: bytes, plus width × height of an image or video (MEDIA-10)
+ * and the length of a video or audio (MEDIA-11).
+ */
+export function formatFileSize(item: {
+  size?: number | null;
+  width?: number | null;
+  height?: number | null;
+  duration?: number | null;
+}): string {
+  const parts = [formatBytes(item.size)];
+  if (item.width && item.height) parts.push(`${item.width} × ${item.height}`);
+  if (item.duration !== null && item.duration !== undefined)
+    parts.push(formatDuration(item.duration));
+  return parts.join(' · ');
 }

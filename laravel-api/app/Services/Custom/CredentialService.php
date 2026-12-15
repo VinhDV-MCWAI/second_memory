@@ -9,6 +9,7 @@ use App\Constants\Messages;
 use App\Enums\AuditEvent;
 use App\Models\Master\AdminMst;
 use App\Services\AuditLogger;
+use App\Services\Master\AdminSessionService;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Contracts\Auth\StatefulGuard;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
@@ -25,15 +26,19 @@ final class CredentialService
     /** audit_log.auditable_type of admins (AdminMstService::$auditableType). */
     private const AUDITABLE_TYPE = 'admin';
 
-    public function __construct(private readonly AuditLogger $auditLogger) {}
+    public function __construct(
+        private readonly AuditLogger $auditLogger,
+        private readonly AdminSessionService $adminSessions,
+    ) {}
 
     /**
      * @param  array{user_name: string, password: string}  $credentials
+     * @param  bool  $remember  keep this device signed in for CommonVal::REMEMBER_DAYS (AUTH-05)
      *
      * @throws AuthenticationException
      * @throws ThrottleRequestsException
      */
-    public function login(array $credentials, Request $request): AdminMst
+    public function login(array $credentials, bool $remember, Request $request): AdminMst
     {
         // Sanctum only starts a session for requests coming from the SPA (stateful domains)
         if (! $request->hasSession()) {
@@ -63,6 +68,7 @@ final class CredentialService
 
         /** @var AdminMst $admin */
         $admin = $this->guard()->user();
+        $this->adminSessions->start($admin->id, $request, $remember);
         $this->auditLogger->record(self::AUDITABLE_TYPE, $admin->id, AuditEvent::LOGGED_IN, actorId: $admin->id);
 
         return $admin;
@@ -77,7 +83,12 @@ final class CredentialService
             $adminId = (int) $this->guard()->id();
             $this->auditLogger->record(self::AUDITABLE_TYPE, $adminId, AuditEvent::LOGGED_OUT, actorId: $adminId);
             $this->guard()->logout();
+            if ($request->hasSession()) {
+                $this->adminSessions->forget($request->session()->getId());
+            }
         }
+
+        $this->adminSessions->forgetDevice();
 
         if ($request->hasSession()) {
             $request->session()->invalidate();

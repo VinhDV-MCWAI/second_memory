@@ -10,17 +10,18 @@ export const API_ENDPOINTS = {
   MASTER: {
     ADMIN: '/admin/admin-mst',
     ROLE: '/admin/role',
+    DEPARTMENT: '/admin/department',
+    END_USER: '/admin/end-user',
     PERMISSION: '/admin/permission/list',
+    ADMIN_SESSION: '/admin/admin-session',
   },
   AUDIT: {
     LOG: '/admin/audit-log',
   },
-  LEDGER: {
-    SKILL: '/admin/skill',
-    SKILL_LEVEL: '/admin/skill-level',
-    TAG: '/admin/tag',
-    EVIDENCE: '/admin/evidence',
-    LEARNING_GOAL: '/admin/learning-goal',
+  CONTENT: {
+    CATEGORY: '/admin/content-category',
+    ARTICLE: '/admin/article',
+    ARTICLE_PREVIEW: '/admin/article/preview',
     SEARCH: '/admin/search',
     DASHBOARD: '/admin/dashboard/summary',
   },

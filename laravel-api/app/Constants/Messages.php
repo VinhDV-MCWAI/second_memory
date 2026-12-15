@@ -62,12 +62,6 @@ class Messages
 
     const E0021 = 'At least one active owner must remain';
 
-    const E0022 = 'Target level must be above the skill\'s current level';
-
-    const E0023 = 'An achieved goal can only change its target date and note';
-
-    const E0024 = 'Imported evidence: change this field in the vault';
-
     const E0025 = 'A built-in role cannot be renamed or deleted';
 
     const E0026 = 'The owner role always holds every permission';
@@ -103,6 +97,32 @@ class Messages
     const E0041 = 'Only uploaded files of the file manager can be attached';
 
     const E0042 = 'Give a link or attach at least one file';
+
+    const E0043 = 'Log out to end the session you are using';
+
+    const E0044 = 'This folder holds folders you cannot use';
+
+    const E0045 = 'Only folders can be given to departments';
+
+    const E0046 = 'Registration is closed';
+
+    const E0047 = 'Move or delete the categories inside this one first';
+
+    const E0048 = 'A category cannot go under itself or a category inside it';
+
+    const E0049 = 'An article cannot go under itself or one of its sub-pages';
+
+    const E0050 = 'Sub-pages can go at most 10 levels deep';
+
+    const E0051 = 'Move or delete the sub-pages of this article first';
+
+    const E0052 = 'The parent is not one of the published notes';
+
+    const E0053 = 'Notes cannot be parents of each other in a loop';
+
+    const E0054 = 'No mail server is known for this email domain: check it for a typo';
+
+    const E0055 = 'Categories can go at most 5 levels deep';
 
     /**
      * Errors http messages

@@ -9,15 +9,19 @@ use App\Constants\Messages;
 use App\Enums\AuditEvent;
 use App\Enums\PreviewKind;
 use App\Enums\UploadStatus;
+use App\Jobs\Media\ReadMediaInfoJob;
 use App\Models\Media\MediaMgmt;
 use App\Repositories\Media\MediaRepository;
 use App\Services\AuditLogger;
+use Aws\S3\Exception\S3Exception;
+use ErrorException;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use ValueError;
 
 /**
  * File manager (ADR-0014): the browser sends bytes straight to MinIO through presigned URLs;
@@ -31,6 +35,7 @@ final class MediaService
         private readonly MediaRepository $media,
         private readonly ObjectStorage $storage,
         private readonly AuditLogger $auditLogger,
+        private readonly FolderAccess $access,
     ) {}
 
     /**
@@ -41,7 +46,7 @@ final class MediaService
     {
         $folder = $this->existingFolder($payload['folder'] ?? MediaConst::ROOT);
 
-        return $this->media->list($folder, $payload);
+        return $this->media->list($folder, $payload, $this->access->blockedFolders());
     }
 
     /**
@@ -161,7 +166,10 @@ final class MediaService
      */
     public function markCompleted(MediaMgmt $file, array $object, ?int $actorId): void
     {
+        $dimensions = $this->imageSize($file);
         $file->fill([
+            'width' => $dimensions['width'] ?? null,
+            'height' => $dimensions['height'] ?? null,
             'minio_etag' => $object['etag'],
             'mime_type' => $object['mime_type'] ?? $file->mime_type,
             'upload_id' => null,
@@ -170,6 +178,9 @@ final class MediaService
         ]);
         $this->media->save($file);
         $this->auditLogger->record(self::AUDIT_TYPE, $file->id, AuditEvent::CREATED, null, $this->auditValues($file), $actorId);
+        if (MediaInfoService::wanted($file)) {
+            ReadMediaInfoJob::dispatch($file->id)->afterCommit();
+        }
     }
 
     /**
@@ -200,7 +211,7 @@ final class MediaService
      */
     public function update(int $id, array $payload): int
     {
-        $item = $this->media->findLive($id) ?? throw (new ModelNotFoundException)->setModel(MediaMgmt::class, [$id]);
+        $item = $this->access->ensureAllowed($this->media->findLive($id) ?? throw (new ModelNotFoundException)->setModel(MediaMgmt::class, [$id]));
         $oldPath = $item->virtual_path;
         $name = $payload['name'] ?? $item->original_name;
         $folder = $payload['folder'] ?? $this->parentOf($oldPath);
@@ -233,10 +244,16 @@ final class MediaService
     public function delete(array $payload): void
     {
         $rows = [];
+        $blocked = $this->access->blockedFolders();
         foreach ($payload['ids'] as $id) {
             $item = $this->media->findLive($id);
-            if ($item === null) {
+            // Missing, or in a folder the admin may not use: skipped alike (ADR-0017)
+            if ($item === null || ! FolderAccess::allows($item->virtual_path, $blocked)) {
                 continue;
+            }
+            // Deleting would take folders along that the admin cannot even see
+            if (! $item->is_file && FolderAccess::holdsBlocked($item->virtual_path, $blocked)) {
+                throw ValidationException::withMessages(['ids' => Messages::E0044]);
             }
             foreach ($item->is_file ? [$item] : [$item, ...$this->media->descendants($item->virtual_path)] as $row) {
                 $rows[$row->id] = $row;
@@ -275,12 +292,44 @@ final class MediaService
             throw (new ModelNotFoundException)->setModel(MediaMgmt::class, [$id]);
         }
 
-        return $file;
+        return $this->access->ensureAllowed($file);
     }
 
+    /**
+     * Gives a folder to departments (ADR-0017): with at least one, only their members (and owners)
+     * may use it; an empty list opens it again.
+     *
+     * @param  list<int>  $departmentIds
+     *
+     * @throws ValidationException when the item is a file
+     */
+    public function setAccess(int $id, array $departmentIds): int
+    {
+        $folder = $this->access->ensureAllowed($this->media->findLive($id) ?? throw (new ModelNotFoundException)->setModel(MediaMgmt::class, [$id]));
+        if ($folder->is_file) {
+            throw ValidationException::withMessages(['id' => Messages::E0045]);
+        }
+
+        $old = $folder->departments()->orderBy('department.id')->pluck('department.id')->all();
+        $folder->departments()->sync($departmentIds);
+        $new = $folder->departments()->orderBy('department.id')->pluck('department.id')->all();
+        if ($old !== $new) {
+            $this->auditLogger->record(
+                self::AUDIT_TYPE,
+                $folder->id,
+                AuditEvent::UPDATED,
+                ['path' => $folder->virtual_path, 'department_ids' => $old],
+                ['path' => $folder->virtual_path, 'department_ids' => $new],
+            );
+        }
+
+        return $folder->id;
+    }
+
+    /** The folder, refused like a missing one when it lies in a folder the admin may not use (ADR-0017). */
     private function existingFolder(string $folder): string
     {
-        if (! $this->media->folderExists($folder)) {
+        if (! $this->media->folderExists($folder) || ! FolderAccess::allows($folder, $this->access->blockedFolders())) {
             throw ValidationException::withMessages(['folder' => Messages::E0028]);
         }
 
@@ -309,6 +358,52 @@ final class MediaService
     /**
      * @return array<string, mixed>
      */
+    /**
+     * Width and height of an image file, read from the start of its object (MEDIA-10). Null for other
+     * files and for an image whose header cannot be read: the upload itself still succeeds.
+     *
+     * @return array{width: int, height: int}|null
+     */
+    public function imageSize(MediaMgmt $file): ?array
+    {
+        if (PreviewKind::forFile($file->extension, $file->size) !== PreviewKind::IMAGE || $file->minio_object_key === null) {
+            return null;
+        }
+        try {
+            $info = getimagesizefromstring($this->storage->readStart($file->minio_object_key, MediaConst::IMAGE_PROBE_BYTES));
+        } catch (S3Exception|ErrorException|ValueError) {
+            return null;
+        }
+
+        return $info === false || $info[0] < 1 || $info[1] < 1 ? null : ['width' => $info[0], 'height' => $info[1]];
+    }
+
+    /**
+     * Reads the size of completed images that have none yet (uploaded before MEDIA-10). The rows keep
+     * their updated_at: nobody changed the file.
+     *
+     * @return array{read: int, unreadable: int}
+     */
+    public function fillMissingImageSizes(): array
+    {
+        $counts = ['read' => 0, 'unreadable' => 0];
+        foreach ($this->media->imagesWithoutSize(array_keys(array_filter(
+            MediaConst::PREVIEW_CONTENT_TYPES,
+            fn (string $type): bool => str_starts_with($type, 'image/'),
+        ))) as $file) {
+            $dimensions = $this->imageSize($file);
+            if ($dimensions === null) {
+                $counts['unreadable']++;
+
+                continue;
+            }
+            $this->media->setImageSize($file->id, $dimensions['width'], $dimensions['height']);
+            $counts['read']++;
+        }
+
+        return $counts;
+    }
+
     public function auditValues(MediaMgmt $item): array
     {
         return array_filter([

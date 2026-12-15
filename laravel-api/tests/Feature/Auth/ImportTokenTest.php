@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Auth;
 
-use App\Constants\LedgerConst;
+use App\Constants\ContentConst;
 use App\Models\Audit\AuditLog;
-use App\Models\Ledger\Evidence;
+use App\Models\Content\Article;
 use App\Models\Master\AdminMst;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
@@ -18,7 +18,7 @@ use Tests\TestCase;
  */
 final class ImportTokenTest extends TestCase
 {
-    private const IMPORT = '/api/admin/evidence/import';
+    private const IMPORT = '/api/admin/article/import';
 
     /**
      * @return array<string, mixed>
@@ -28,17 +28,16 @@ final class ImportTokenTest extends TestCase
         return ['notes' => [[
             'external_key' => 'lab/token.md',
             'title' => 'Imported with a token',
-            'url' => 'https://notes.example.com/lab/token',
-            'occurred_on' => '2026-10-01',
+            'body' => 'Body',
         ]]];
     }
 
     /**
      * @param  list<string>  $abilities
      */
-    private function tokenFor(AdminMst $admin, array $abilities = [LedgerConst::IMPORT_ABILITY], ?Carbon $expiresAt = null): string
+    private function tokenFor(AdminMst $admin, array $abilities = [ContentConst::IMPORT_ABILITY], ?Carbon $expiresAt = null): string
     {
-        return $admin->createToken(LedgerConst::IMPORT_TOKEN_NAME, $abilities, $expiresAt ?? Carbon::now()->addDay())->plainTextToken;
+        return $admin->createToken(ContentConst::IMPORT_TOKEN_NAME, $abilities, $expiresAt ?? Carbon::now()->addDay())->plainTextToken;
     }
 
     public function test_an_owner_token_with_the_ability_imports_and_is_the_audit_actor(): void
@@ -49,18 +48,18 @@ final class ImportTokenTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.created', 1);
 
-        $evidence = Evidence::query()->sole();
-        $this->assertSame($owner->id, AuditLog::query()->where(['auditable_type' => 'evidence', 'auditable_id' => $evidence->id])->sole()->admin_mst_id);
+        $article = Article::query()->sole();
+        $this->assertSame($owner->id, AuditLog::query()->where(['auditable_type' => 'article', 'auditable_id' => $article->id])->sole()->admin_mst_id);
     }
 
     public function test_the_import_token_opens_no_other_admin_route(): void
     {
         $this->withToken($this->tokenFor(AdminMst::factory()->owner()->create()));
 
-        $this->getJson('/api/admin/skill/list')->assertForbidden();
+        $this->getJson('/api/admin/article/list')->assertForbidden();
         $this->getJson('/api/admin/credential/me')->assertForbidden();
-        $this->postJson('/api/admin/tag/store', ['name' => 'leaked'])->assertForbidden();
-        $this->assertDatabaseMissing('tag', ['name' => 'leaked']);
+        $this->postJson('/api/admin/content-category/store', ['name' => 'leaked'])->assertForbidden();
+        $this->assertDatabaseMissing('content_category', ['name' => 'leaked']);
     }
 
     public function test_a_token_without_the_ability_is_forbidden(): void
@@ -75,7 +74,7 @@ final class ImportTokenTest extends TestCase
         $this->withToken($this->tokenFor(AdminMst::factory()->create()))
             ->postJson(self::IMPORT, $this->payload())
             ->assertForbidden();
-        $this->assertSame(0, Evidence::query()->count());
+        $this->assertSame(0, Article::query()->count());
     }
 
     public function test_an_expired_token_or_a_disabled_admins_token_is_unauthenticated(): void
@@ -99,7 +98,7 @@ final class ImportTokenTest extends TestCase
     public function test_the_route_is_throttled(): void
     {
         $this->withToken($this->tokenFor(AdminMst::factory()->owner()->create()));
-        for ($i = 0; $i < LedgerConst::IMPORT_RATE_PER_MINUTE; $i++) {
+        for ($i = 0; $i < ContentConst::IMPORT_RATE_PER_MINUTE; $i++) {
             $this->postJson(self::IMPORT, ['notes' => [], 'dry_run' => true])->assertOk();
         }
 
@@ -114,7 +113,7 @@ final class ImportTokenTest extends TestCase
 
         $token = PersonalAccessToken::query()->sole();
         $this->assertSame($owner->id, $token->tokenable_id);
-        $this->assertSame([LedgerConst::IMPORT_ABILITY], $token->abilities);
+        $this->assertSame([ContentConst::IMPORT_ABILITY], $token->abilities);
         $this->assertSame(Carbon::now()->addDays(30)->toDateString(), $token->expires_at?->toDateString());
         $this->assertSame(64, strlen($token->token));
 
